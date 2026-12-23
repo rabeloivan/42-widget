@@ -1,0 +1,183 @@
+import PaceCore
+import SwiftUI
+import WidgetKit
+
+struct SettingsView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var settings = PaceStore.load() ?? PaceSettings(
+        plan: PacePlan(kickoff: Campus.today, pace: .months24), milestone: .m0, milestoneStartedOn: nil)
+    @State private var today = Campus.today
+    @State private var intraDeadline = Date.now
+    @State private var addingDays = false
+    @State private var saveError: String?
+
+    private var status: MilestoneStatus { settings.status(on: today) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                summarySection
+                IntraSection()
+                planSection
+                calibrationSection
+                adjustmentsSection
+            }
+            .formStyle(.grouped)
+            .navigationTitle("42 Pace")
+            .sheet(isPresented: $addingDays) {
+                AddDaysView { settings.plan.adjustments.append($0) }
+            }
+        }
+        .tint(.pace)
+        .environment(\.timeZone, Campus.timeZone)
+        .environment(\.locale, Locale(identifier: "pt_PT"))
+        .onAppear { intraDeadline = status.deadline.campusDate }
+        .onChange(of: settings) { _, new in
+            do {
+                try PaceStore.save(new)
+                saveError = nil
+                WidgetCenter.shared.reloadAllTimelines()
+            } catch {
+                saveError = error.localizedDescription
+            }
+            intraDeadline = new.status(on: today).deadline.campusDate
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = Campus.today }
+        }
+    }
+
+    private var summarySection: some View {
+        Section {
+            HStack(spacing: 20) {
+                DaysRing(status: status).frame(width: 110, height: 110)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Milestone \(status.milestone.rawValue)").font(.headline)
+                    Text("Prazo: \(status.deadline.fullText)")
+                    Text("Fim do core: \(settings.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+            }
+            .padding(.vertical, 4)
+            if let saveError {
+                Label("Não foi possível guardar: \(saveError)", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+
+    private var planSection: some View {
+        Section("Plano") {
+            DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
+            Picker("Pace", selection: $settings.plan.pace) {
+                ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) meses").tag($0) }
+            }
+            Picker("Milestone atual", selection: $settings.milestone) {
+                ForEach(Milestone.allCases, id: \.self) { Text("Milestone \($0.rawValue)").tag($0) }
+            }
+            .onChange(of: settings.milestone) { settings.milestoneStartedOn = nil }
+            Toggle("Sei quando a milestone começou", isOn: Binding(
+                get: { settings.milestoneStartedOn != nil },
+                set: { settings.milestoneStartedOn = $0 ? today : nil }
+            ))
+            if let start = settings.milestoneStartedOn {
+                DatePicker("Início da milestone", selection: dayBinding(Binding(
+                    get: { start }, set: { settings.milestoneStartedOn = $0 }
+                )), displayedComponents: .date)
+            }
+        }
+    }
+
+    private var calibrationSection: some View {
+        Section {
+            DatePicker("Prazo no intra", selection: $intraDeadline, displayedComponents: .date)
+            Button("Acertar pelo intra") {
+                settings.plan.calibrate(
+                    milestone: settings.milestone, intraDeadline: Day(intraDeadline, in: Campus.timeZone))
+            }
+        } header: {
+            Text("Acerto")
+        } footer: {
+            Text("Acerto atual: \(settings.plan.calibrationDays.formatted(.number.sign(strategy: .always()))) dia(s). Usa a data que o intra mostra para a milestone atual.")
+        }
+    }
+
+    private var adjustmentsSection: some View {
+        Section {
+            ForEach(settings.plan.adjustments) { adjustment in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(adjustment.note.isEmpty ? adjustment.reason.label : adjustment.note)
+                        Text("\(adjustment.reason.label) · \(adjustment.grantedOn.fullText)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text(adjustment.days.formatted(.number.sign(strategy: .always()))).monospacedDigit()
+                    Button("Remover", systemImage: "trash", role: .destructive) {
+                        settings.plan.adjustments.removeAll { $0.id == adjustment.id }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                }
+            }
+            Button("Adicionar dias", systemImage: "plus") { addingDays = true }
+        } header: {
+            Text("Dias extra")
+        } footer: {
+            Text("Adiciona só os dias que o prazo do intra ainda não incluía quando fizeste o acerto.")
+        }
+    }
+
+    private func dayBinding(_ day: Binding<Day>) -> Binding<Date> {
+        Binding(get: { day.wrappedValue.campusDate }, set: { day.wrappedValue = Day($0, in: Campus.timeZone) })
+    }
+}
+
+private struct AddDaysView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var days = 1
+    @State private var reason = DayAdjustment.Reason.compensation
+    @State private var date = Date.now
+    @State private var note = ""
+    let onAdd: (DayAdjustment) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Stepper("Dias: \(days)", value: $days, in: 1...180)
+                Picker("Motivo", selection: $reason) {
+                    ForEach(DayAdjustment.Reason.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                DatePicker("Atribuídos em", selection: $date, displayedComponents: .date)
+                TextField("Nota (opcional)", text: $note)
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Dias extra")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Adicionar") {
+                        onAdd(DayAdjustment(
+                            days: days, reason: reason, grantedOn: Day(date, in: Campus.timeZone), note: note))
+                        dismiss()
+                    }
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(width: 380, height: 300)
+        #endif
+    }
+}
+
+extension DayAdjustment.Reason {
+    var label: String {
+        switch self {
+        case .compensation: "Compensação"
+        case .event: "Evento"
+        case .bonus: "Bónus"
+        case .freeze: "Freeze"
+        case .other: "Outro"
+        }
+    }
+}

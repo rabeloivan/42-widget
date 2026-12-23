@@ -1,0 +1,179 @@
+# 42 Pace
+
+An app and widget for iPhone and Mac that shows 42 students how many days are left until their milestone deadline, without
+opening the intra:
+
+- **[Three widget sizes](#widget-sizes):** from just the deadline to your upcoming evaluations and campus events.
+- **[The deadline of your pace](#the-deadline):** computed on your device, with your extra days included.
+- **Live intra data:** level, current project and evaluation points.
+- **Works offline:** the countdown keeps moving for a week without a connection.
+- **Your data stays with you:** the app talks only to the intra, with your own API application.
+
+> Unofficial, not affiliated with 42.
+
+**Status:** there is no download yet. You build it in Xcode with your own Apple account, which can be a free one.
+
+![The small, medium and large widgets, each with 17 days left in Milestone 1; the large one also lists evaluations and events](assets/widget-sizes.png)
+
+## Install
+
+1. Get the code and choose your own identifier, because Apple ties it to one account. Use something unique instead of
+   `com.yourname`:
+
+   ```bash
+   git clone https://github.com/rabeloivan/42-widget.git
+   cd 42-widget
+   echo 'ID_PREFIX = com.yourname' > Config/Local.xcconfig
+   open Widget42.xcodeproj
+   ```
+
+2. In Xcode, open **Signing & Capabilities** and choose your team for both targets, `Widget42` and `PaceWidget`.
+3. Choose your Mac or iPhone as the destination and press **Run**. The iPhone needs Developer Mode.
+4. On the intra, [create an application](https://profile.intra.42.fr/oauth/applications/new) with the redirect URI
+   `widget42://callback` and the `public` scope.
+5. In the app, paste the UID and the secret of that application and press **Iniciar sessão no intra**.
+
+It needs Xcode with Swift 6, and iOS 17, macOS 14 or newer.
+
+<details>
+<summary><b>Can I use it without the intra login?</b></summary>
+
+Yes. Skip steps 4 and 5: the deadline does not need the intra. The large widget then lists the deadlines of all the
+milestones.
+
+</details>
+
+<details>
+<summary><b>It stopped opening after a week.</b></summary>
+
+With a free Apple account, the signature expires after 7 days. [Install it again](#update-and-uninstall): your settings stay.
+
+</details>
+
+<details>
+<summary><b>It keeps asking me to log in.</b></summary>
+
+Create a separate intra application for each device, with its own UID and secret. When two devices share one, the first to
+renew its session can end the other's, about every two hours.
+
+</details>
+
+<details>
+<summary><b>Where is my data kept?</b></summary>
+
+The UID, the secret and the session are in the Keychain of that device, and are not copied to your other devices. The app
+saves only what it shows: never your email, phone or photo, although the intra sends them. **Terminar sessão** deletes the
+login and the intra data.
+
+</details>
+
+## Usage
+
+1. In the app, under **Plano**, set your kickoff date, your pace and your current milestone. The app is in Portuguese.
+2. Compare **Prazo** with the deadline on the intra. If they differ, see [The Deadline](#the-deadline).
+3. Add the **42 Pace** widget: on the Mac, right-click the desktop and choose **Edit Widgets**; on the iPhone, touch and
+   hold the Home Screen and add it from the widget gallery.
+
+When you move to the next milestone, change it in the app: the intra API does not say which one you are in.
+
+### Widget Sizes
+
+| Size | What it shows |
+| --- | --- |
+| Small | Days left, milestone, deadline and pace |
+| Medium | The same, plus level, current project and evaluation points |
+| Large | The same as medium, plus up to 3 evaluations and 3 campus events |
+
+The number turns orange in the last 3 days and red after the deadline. If you set when the milestone started, the ring shows
+how much of it has passed.
+
+The widget asks the intra for new data about every 45 minutes, but the system decides the exact moment. Data over 6 hours
+old is marked with its date.
+
+## The Deadline
+
+The intra API does not give the milestone deadline, so the app computes it:
+
+```text
+kickoff + days of the pace + extra days + calibration
+```
+
+![The app settings: kickoff, pace and milestone, the deadline on the intra, and two extra days of compensation](assets/settings.png)
+
+| In the app | What it does |
+| --- | --- |
+| **Plano** | Sets the kickoff, the pace (8, 12, 15, 18, 22 or 24 months) and the current milestone |
+| **Acerto** | Calibration: enter the deadline the intra shows, and the app keeps the difference |
+| **Dias extra** | Adds days you were given: compensation, event, bonus, freeze or other. They stay if you change the pace |
+
+<details>
+<summary><b>I calibrated and then got more days. What do I do?</b></summary>
+
+Either add them in **Dias extra** or calibrate again with the new date, not both. Add only the days that the intra deadline
+did not include when you calibrated.
+
+</details>
+
+<details>
+<summary><b>Is <code>blackholed_at</code> the deadline?</b></summary>
+
+No. The API gives that date, but it is not the milestone deadline. The app shows it under **Datas da API** only for
+reference.
+
+</details>
+
+## Limits
+
+- The app and the widget are only in Portuguese.
+- Dates and times follow Lisbon, whatever your campus or the time zone of your device.
+- It covers the Common Core with paces, milestones 0 to 6.
+
+## Update and Uninstall
+
+To update, or to renew the signature, run `git pull` and press **Run** in Xcode again. With a free account, do it after the
+signature expires: before that, Xcode may keep the old one.
+
+To uninstall, press **Terminar sessão** in the app, so the login leaves the Keychain, and delete the app.
+
+<details>
+<summary><b>Can I install it without opening Xcode?</b></summary>
+
+Yes, once you have chosen your team. Run one of these:
+
+```bash
+scripts/install-mac.sh
+scripts/install-iphone.sh
+```
+
+The first replaces `/Applications/Widget42.app`; quit the app before. The second needs a paired and unlocked iPhone: if you
+have more than one, add its name or UDID. Both print the date the signature expires, and build in the folder that Xcode uses;
+set `DERIVED_DATA` to use another one.
+
+</details>
+
+## Development
+
+```text
+App/        # settings and login screen
+Widget/     # small, medium and large widgets
+Shared/     # code used by both: shared files, Keychain, refresh
+PaceCore/   # Swift package: deadline calculation (PaceCore) and API v2 client (IntraAPI)
+Config/     # Info.plist, entitlements and signing values
+scripts/    # install on the Mac and on the iPhone, draw the app icon
+```
+
+Run the tests of the package:
+
+```bash
+(cd PaceCore && swift test)
+```
+
+The [42 API v2](https://api.intra.42.fr/apidoc) allows 2 requests per second and 1200 per hour.
+
+## Help
+
+Found a bug? [Open an issue](https://github.com/rabeloivan/42-widget/issues/new).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
