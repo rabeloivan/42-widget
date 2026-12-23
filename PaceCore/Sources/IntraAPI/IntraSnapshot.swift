@@ -17,11 +17,12 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
     public struct Evaluation: Codable, Equatable, Sendable, Identifiable {
         public var id: Int
         public var beginAt: Date
-        public var project: String
+        /// `nil` if the intra did not name it.
+        public var project: String?
         /// `true` if you are the evaluator, `false` if you are being evaluated.
         public var isEvaluator: Bool
 
-        public init(id: Int, beginAt: Date, project: String, isEvaluator: Bool) {
+        public init(id: Int, beginAt: Date, project: String?, isEvaluator: Bool) {
             self.id = id
             self.beginAt = beginAt
             self.project = project
@@ -136,7 +137,7 @@ struct ScaleTeamResponse: Decodable {
     func evaluation(me: MeResponse) -> IntraSnapshot.Evaluation {
         let known = me.projectsUsers.first { $0.project.id == team?.projectId }?.project.name
         let slug = team?.projectGitlabPath?.split(separator: "/").last.map(String.init)
-        return .init(id: id, beginAt: beginAt, project: known ?? slug ?? "Projeto", isEvaluator: corrector?.id == me.id)
+        return .init(id: id, beginAt: beginAt, project: known ?? slug, isEvaluator: corrector?.id == me.id)
     }
 }
 

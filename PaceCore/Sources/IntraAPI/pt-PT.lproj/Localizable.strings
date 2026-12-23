@@ -1,0 +1,8 @@
+"error.notLoggedIn" = "Ainda não iniciaste sessão no intra.";
+"error.invalidClient" = "O intra recusou o UID ou o secret. O secret pode ter mudado.";
+"error.sessionExpired" = "A sessão expirou. Inicia sessão outra vez.";
+"error.badCallback" = "O login não foi concluído.";
+"error.rateLimited" = "Demasiados pedidos ao intra. Tenta mais tarde.";
+"error.http %lld" = "O intra respondeu com o erro %lld.";
+"error.offline" = "Sem ligação ao intra.";
+"error.unexpected" = "Não foi possível obter os dados do intra.";

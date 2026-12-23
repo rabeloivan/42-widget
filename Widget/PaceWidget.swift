@@ -44,7 +44,7 @@ extension IntraState {
             fetchedAt: .now, level: 2.42, correctionPoints: 5, wallet: 42,
             projects: [.init(id: 1, name: "push_swap", status: "in_progress")],
             evaluations: [.init(id: 1, beginAt: .now + 7200, project: "ft_printf", isEvaluator: true)],
-            events: [.init(id: 1, name: "Conferência", beginAt: .now + 90_000, location: nil)]))
+            events: [.init(id: 1, name: String(localized: "Talk"), beginAt: .now + 90_000, location: nil)]))
     }
 }
 
@@ -76,7 +76,7 @@ struct PaceWidgetView: View {
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "gearshape").font(.title2).foregroundStyle(Color.pace)
-                    Text("Abre a app para configurar").font(.caption).multilineTextAlignment(.center)
+                    Text("Open the app to set it up").font(.caption).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -96,9 +96,9 @@ private struct SmallView: View {
         VStack(spacing: 6) {
             DaysRing(status: status).widgetAccentable()
             HStack {
-                Text("M\(status.milestone.rawValue) · \(status.deadline.shortText)").fontWeight(.semibold)
+                Text(verbatim: "M\(status.milestone.rawValue) · \(status.deadline.shortText)").fontWeight(.semibold)
                 Spacer(minLength: 4)
-                Text("P\(settings.plan.pace.rawValue)").foregroundStyle(.secondary)
+                Text(verbatim: "P\(settings.plan.pace.rawValue)").foregroundStyle(.secondary)
             }
             .font(.caption)
             .lineLimit(1)
@@ -122,18 +122,18 @@ private struct MediumView: View {
                     Spacer(minLength: 4)
                     Text("Pace \(settings.plan.pace.rawValue)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
-                InfoRow(label: "Prazo", value: status.deadline.fullText)
+                InfoRow(label: String(localized: "Deadline"), value: status.deadline.fullText)
                 if let snapshot = intra.snapshot {
-                    InfoRow(label: "Nível", value: snapshot.levelText)
-                    InfoRow(label: "Projeto", value: snapshot.projectText)
-                    InfoRow(label: "Ev. points", value: snapshot.correctionPoints.map(String.init) ?? "–")
+                    InfoRow(label: String(localized: "Level"), value: snapshot.levelText)
+                    InfoRow(label: String(localized: "Project"), value: snapshot.projectText)
+                    InfoRow(label: String(localized: "Ev. points"), value: snapshot.correctionPoints.map(String.init) ?? "–")
                 } else {
-                    InfoRow(label: "Fim do core", value: settings.plan.deadline(for: .m6).fullText)
+                    InfoRow(label: String(localized: "End of core"), value: settings.plan.deadline(for: .m6).fullText)
                 }
                 if intra.needsLogin {
-                    NoticeRow(text: "Inicia sessão na app", icon: "exclamationmark.triangle.fill")
+                    NoticeRow(text: String(localized: "Log in from the app"), icon: "exclamationmark.triangle.fill")
                 } else if let snapshot = intra.snapshot, snapshot.isStale(at: now) {
-                    NoticeRow(text: "Dados de \(snapshot.fetchedAt.agendaText)", icon: "clock.arrow.circlepath")
+                    NoticeRow(text: String(localized: "Data from \(snapshot.fetchedAt.agendaText)"), icon: "clock.arrow.circlepath")
                 }
             }
         }
@@ -159,7 +159,7 @@ private struct LargeView: View {
                 Spacer(minLength: 0)
                 // When stale, the notice above already gives the date.
                 if intra.needsLogin || !snapshot.isStale(at: now) {
-                    Text("Atualizado \(snapshot.fetchedAt.agendaText)").font(.caption).foregroundStyle(.secondary)
+                    Text("Updated \(snapshot.fetchedAt.agendaText)").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 MilestoneList(settings: settings, status: status)
@@ -170,17 +170,24 @@ private struct LargeView: View {
     private func agenda(_ snapshot: IntraSnapshot, limit: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             AgendaView(
-                title: "Avaliações", empty: "Nenhuma marcada",
+                title: String(localized: "Evaluations"), empty: String(localized: "None scheduled"),
                 rows: snapshot.evaluations?.filter { $0.beginAt > now }.prefix(limit).map {
                     .init(id: $0.id, icon: $0.isEvaluator ? "checklist" : "person.fill.questionmark",
-                          title: ($0.isEvaluator ? "Avaliar " : "Ser avaliado: ") + $0.project, date: $0.beginAt)
+                          title: $0.title, date: $0.beginAt)
                 })
             AgendaView(
-                title: "Eventos", empty: "Nenhum próximo",
+                title: String(localized: "Events"), empty: String(localized: "None upcoming"),
                 rows: snapshot.events?.filter { $0.beginAt > now }.prefix(limit).map {
                     .init(id: $0.id, icon: "calendar", title: $0.name, date: $0.beginAt)
                 })
         }
+    }
+}
+
+private extension IntraSnapshot.Evaluation {
+    var title: String {
+        let name = project ?? String(localized: "Project")
+        return isEvaluator ? String(localized: "Evaluate \(name)") : String(localized: "Be evaluated: \(name)")
     }
 }
 
@@ -212,7 +219,7 @@ private struct AgendaView: View {
                     .accessibilityElement(children: .combine)
                 }
             } else {
-                Text(rows == nil ? "Indisponível" : empty).font(.caption).foregroundStyle(.secondary)
+                Text(rows == nil ? String(localized: "Unavailable") : empty).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -233,13 +240,13 @@ private struct MilestoneList: View {
                         .accessibilityHidden(true)
                     Text("Milestone \(milestone.rawValue)").fontWeight(current ? .semibold : .regular)
                     Spacer()
-                    Text(done ? "concluída" : settings.plan.deadline(for: milestone).fullText)
+                    Text(done ? String(localized: "done") : settings.plan.deadline(for: milestone).fullText)
                         .monospacedDigit()
                         .foregroundStyle(current ? .primary : .secondary)
                 }
                 .font(.caption)
                 .accessibilityElement(children: .combine)
-                .accessibilityValue(current ? "atual" : "")
+                .accessibilityValue(current ? String(localized: "current") : "")
             }
         }
     }
@@ -280,7 +287,7 @@ struct PaceWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PaceWidget", provider: PaceProvider()) { PaceWidgetView(entry: $0) }
             .configurationDisplayName("42 Pace")
-            .description("Prazo da milestone e dados do intra.")
+            .description("Milestone deadline and intra data.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

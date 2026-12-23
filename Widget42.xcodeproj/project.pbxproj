@@ -175,9 +175,10 @@
 				LastUpgradeCheck = 2730;
 			};
 			buildConfigurationList = 2D6CADEF21B99EA5E890ABE8 /* Build configuration list for PBXProject "Widget42" */;
-			developmentRegion = "pt-PT";
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				"pt-PT",
 				Base,
 			);

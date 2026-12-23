@@ -22,17 +22,28 @@ public protocol SecretStore: Sendable {
     func save(_ token: Token) throws
 }
 
-public enum IntraError: LocalizedError, Equatable {
-    case notLoggedIn, invalidClient, sessionExpired, badCallback, rateLimited, http(Int)
+public enum IntraError: LocalizedError, Equatable, Sendable {
+    case notLoggedIn, invalidClient, sessionExpired, badCallback, rateLimited, offline, unexpected, http(Int)
 
-    public var errorDescription: String? {
+    /// Any error of a refresh, reduced to one that can be saved and translated later.
+    public init(_ error: any Error) {
+        self = error as? IntraError ?? (error is URLError ? .offline : .unexpected)
+    }
+
+    static let resources = Bundle.module
+
+    public var errorDescription: String? { message(in: Self.resources) }
+
+    func message(in bundle: Bundle) -> String {
         switch self {
-        case .notLoggedIn: "Ainda não iniciaste sessão no intra."
-        case .invalidClient: "O intra recusou o UID ou o secret. O secret pode ter mudado."
-        case .sessionExpired: "A sessão expirou. Inicia sessão outra vez."
-        case .badCallback: "O login não foi concluído."
-        case .rateLimited: "Demasiados pedidos ao intra. Tenta mais tarde."
-        case .http(let code): "O intra respondeu com o erro \(code)."
+        case .notLoggedIn: String(localized: "error.notLoggedIn", bundle: bundle)
+        case .invalidClient: String(localized: "error.invalidClient", bundle: bundle)
+        case .sessionExpired: String(localized: "error.sessionExpired", bundle: bundle)
+        case .badCallback: String(localized: "error.badCallback", bundle: bundle)
+        case .rateLimited: String(localized: "error.rateLimited", bundle: bundle)
+        case .offline: String(localized: "error.offline", bundle: bundle)
+        case .unexpected: String(localized: "error.unexpected", bundle: bundle)
+        case .http(let code): String(localized: "error.http \(code)", bundle: bundle)
         }
     }
 

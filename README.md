@@ -31,7 +31,7 @@ opening the intra:
 3. Choose your Mac or iPhone as the destination and press **Run**. The iPhone needs Developer Mode.
 4. On the intra, [create an application](https://profile.intra.42.fr/oauth/applications/new) with the redirect URI
    `widget42://callback` and the `public` scope.
-5. In the app, paste the UID and the secret of that application and press **Iniciar sessão no intra**.
+5. In the app, paste the UID and the secret of that application and press **Log in to the intra**.
 
 It needs Xcode with Swift 6, and iOS 17, macOS 14 or newer.
 
@@ -62,19 +62,32 @@ renew its session can end the other's, about every two hours.
 <summary><b>Where is my data kept?</b></summary>
 
 The UID, the secret and the session are in the Keychain of that device, and are not copied to your other devices. The app
-saves only what it shows: never your email, phone or photo, although the intra sends them. **Terminar sessão** deletes the
+saves only what it shows: never your email, phone or photo, although the intra sends them. **Log out** deletes the
 login and the intra data.
 
 </details>
 
 ## Usage
 
-1. In the app, under **Plano**, set your kickoff date, your pace and your current milestone. The app is in Portuguese.
-2. Compare **Prazo** with the deadline on the intra. If they differ, see [The Deadline](#the-deadline).
+1. In the app, under **Plan**, set your kickoff date, your pace and your current milestone.
+2. Compare **Deadline** with the deadline on the intra. If they differ, see [The Deadline](#the-deadline).
 3. Add the **42 Pace** widget: on the Mac, right-click the desktop and choose **Edit Widgets**; on the iPhone, touch and
    hold the Home Screen and add it from the widget gallery.
 
 When you move to the next milestone, change it in the app: the intra API does not say which one you are in.
+
+### Language
+
+The app and the widget are in English and European Portuguese. They follow the language of your device: Portuguese if it is
+Portuguese, from any country, and English for the rest. Dates are always day first, with a 24-hour clock.
+
+<details>
+<summary><b>Can I use another language only for this app?</b></summary>
+
+Yes, in the system settings. On the Mac: **System Settings > General > Language & Region > Applications**. On the iPhone:
+**Settings > Apps > 42 Pace > Language**, which appears when the iPhone has more than one preferred language.
+
+</details>
 
 ### Widget Sizes
 
@@ -102,14 +115,14 @@ kickoff + days of the pace + extra days + calibration
 
 | In the app | What it does |
 | --- | --- |
-| **Plano** | Sets the kickoff, the pace (8, 12, 15, 18, 22 or 24 months) and the current milestone |
-| **Acerto** | Calibration: enter the deadline the intra shows, and the app keeps the difference |
-| **Dias extra** | Adds days you were given: compensation, event, bonus, freeze or other. They stay if you change the pace |
+| **Plan** | Sets the kickoff, the pace (8, 12, 15, 18, 22 or 24 months) and the current milestone |
+| **Calibration** | Enter the deadline the intra shows, and the app keeps the difference |
+| **Extra days** | Adds days you were given: compensation, event, bonus, freeze or other. They stay if you change the pace |
 
 <details>
 <summary><b>I calibrated and then got more days. What do I do?</b></summary>
 
-Either add them in **Dias extra** or calibrate again with the new date, not both. Add only the days that the intra deadline
+Either add them in **Extra days** or calibrate again with the new date, not both. Add only the days that the intra deadline
 did not include when you calibrated.
 
 </details>
@@ -117,14 +130,13 @@ did not include when you calibrated.
 <details>
 <summary><b>Is <code>blackholed_at</code> the deadline?</b></summary>
 
-No. The API gives that date, but it is not the milestone deadline. The app shows it under **Datas da API** only for
+No. The API gives that date, but it is not the milestone deadline. The app shows it under **API dates** only for
 reference.
 
 </details>
 
 ## Limits
 
-- The app and the widget are only in Portuguese.
 - Dates and times follow Lisbon, whatever your campus or the time zone of your device.
 - It covers the Common Core with paces, milestones 0 to 6.
 
@@ -133,7 +145,7 @@ reference.
 To update, or to renew the signature, run `git pull` and press **Run** in Xcode again. With a free account, do it after the
 signature expires: before that, Xcode may keep the old one.
 
-To uninstall, press **Terminar sessão** in the app, so the login leaves the Keychain, and delete the app.
+To uninstall, press **Log out** in the app, so the login leaves the Keychain, and delete the app.
 
 <details>
 <summary><b>Can I install it without opening Xcode?</b></summary>

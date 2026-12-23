@@ -29,8 +29,7 @@ struct SettingsView: View {
             }
         }
         .tint(.pace)
-        .environment(\.timeZone, Campus.timeZone)
-        .environment(\.locale, Locale(identifier: "pt_PT"))
+        .campusEnvironment()
         .onAppear { intraDeadline = status.deadline.campusDate }
         .onChange(of: settings) { _, new in
             do {
@@ -53,35 +52,35 @@ struct SettingsView: View {
                 DaysRing(status: status).frame(width: 110, height: 110)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Milestone \(status.milestone.rawValue)").font(.headline)
-                    Text("Prazo: \(status.deadline.fullText)")
-                    Text("Fim do core: \(settings.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
+                    Text("Deadline: \(status.deadline.fullText)")
+                    Text("End of core: \(settings.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
                 }
                 .font(.subheadline)
             }
             .padding(.vertical, 4)
             if let saveError {
-                Label("Não foi possível guardar: \(saveError)", systemImage: "exclamationmark.triangle")
+                Label("Could not save: \(saveError)", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
             }
         }
     }
 
     private var planSection: some View {
-        Section("Plano") {
+        Section("Plan") {
             DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
             Picker("Pace", selection: $settings.plan.pace) {
-                ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) meses").tag($0) }
+                ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) months").tag($0) }
             }
-            Picker("Milestone atual", selection: $settings.milestone) {
+            Picker("Current milestone", selection: $settings.milestone) {
                 ForEach(Milestone.allCases, id: \.self) { Text("Milestone \($0.rawValue)").tag($0) }
             }
             .onChange(of: settings.milestone) { settings.milestoneStartedOn = nil }
-            Toggle("Sei quando a milestone começou", isOn: Binding(
+            Toggle("I know when the milestone started", isOn: Binding(
                 get: { settings.milestoneStartedOn != nil },
                 set: { settings.milestoneStartedOn = $0 ? today : nil }
             ))
             if let start = settings.milestoneStartedOn {
-                DatePicker("Início da milestone", selection: dayBinding(Binding(
+                DatePicker("Milestone start", selection: dayBinding(Binding(
                     get: { start }, set: { settings.milestoneStartedOn = $0 }
                 )), displayedComponents: .date)
             }
@@ -90,15 +89,20 @@ struct SettingsView: View {
 
     private var calibrationSection: some View {
         Section {
-            DatePicker("Prazo no intra", selection: $intraDeadline, displayedComponents: .date)
-            Button("Acertar pelo intra") {
+            DatePicker("Deadline on the intra", selection: $intraDeadline, displayedComponents: .date)
+            Button("Match the intra") {
                 settings.plan.calibrate(
                     milestone: settings.milestone, intraDeadline: Day(intraDeadline, in: Campus.timeZone))
             }
         } header: {
-            Text("Acerto")
+            Text("Calibration")
         } footer: {
-            Text("Acerto atual: \(settings.plan.calibrationDays.formatted(.number.sign(strategy: .always()))) dia(s). Usa a data que o intra mostra para a milestone atual.")
+            let days = settings.plan.calibrationDays
+            if abs(days) == 1 {
+                Text("Current calibration: \(Campus.format.signed(days)) day. Use the date the intra shows for the current milestone.")
+            } else {
+                Text("Current calibration: \(Campus.format.signed(days)) days. Use the date the intra shows for the current milestone.")
+            }
         }
     }
 
@@ -108,23 +112,23 @@ struct SettingsView: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(adjustment.note.isEmpty ? adjustment.reason.label : adjustment.note)
-                        Text("\(adjustment.reason.label) · \(adjustment.grantedOn.fullText)")
+                        Text(verbatim: "\(adjustment.reason.label) · \(adjustment.grantedOn.fullText)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(adjustment.days.formatted(.number.sign(strategy: .always()))).monospacedDigit()
-                    Button("Remover", systemImage: "trash", role: .destructive) {
+                    Text(Campus.format.signed(adjustment.days)).monospacedDigit()
+                    Button("Remove", systemImage: "trash", role: .destructive) {
                         settings.plan.adjustments.removeAll { $0.id == adjustment.id }
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
                 }
             }
-            Button("Adicionar dias", systemImage: "plus") { addingDays = true }
+            Button("Add days", systemImage: "plus") { addingDays = true }
         } header: {
-            Text("Dias extra")
+            Text("Extra days")
         } footer: {
-            Text("Adiciona só os dias que o prazo do intra ainda não incluía quando fizeste o acerto.")
+            Text("Add only the days that the intra deadline did not include yet when you calibrated.")
         }
     }
 
@@ -144,19 +148,19 @@ private struct AddDaysView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Stepper("Dias: \(days)", value: $days, in: 1...180)
-                Picker("Motivo", selection: $reason) {
+                Stepper("Days: \(days)", value: $days, in: 1...180)
+                Picker("Reason", selection: $reason) {
                     ForEach(DayAdjustment.Reason.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                DatePicker("Atribuídos em", selection: $date, displayedComponents: .date)
-                TextField("Nota (opcional)", text: $note)
+                DatePicker("Given on", selection: $date, displayedComponents: .date)
+                TextField("Note (optional)", text: $note)
             }
             .formStyle(.grouped)
-            .navigationTitle("Dias extra")
+            .navigationTitle("Extra days")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Adicionar") {
+                    Button("Add") {
                         onAdd(DayAdjustment(
                             days: days, reason: reason, grantedOn: Day(date, in: Campus.timeZone), note: note))
                         dismiss()
@@ -164,20 +168,29 @@ private struct AddDaysView: View {
                 }
             }
         }
+        // A sheet does not get these from the view that opens it.
+        .campusEnvironment()
         #if os(macOS)
         .frame(width: 380, height: 300)
         #endif
     }
 }
 
+private extension View {
+    /// Date pickers in campus time and in the format of the app's language.
+    func campusEnvironment() -> some View {
+        environment(\.timeZone, Campus.timeZone).environment(\.locale, Campus.format.locale)
+    }
+}
+
 extension DayAdjustment.Reason {
     var label: String {
         switch self {
-        case .compensation: "Compensação"
-        case .event: "Evento"
-        case .bonus: "Bónus"
-        case .freeze: "Freeze"
-        case .other: "Outro"
+        case .compensation: String(localized: "Compensation")
+        case .event: String(localized: "Event")
+        case .bonus: String(localized: "Bonus")
+        case .freeze: String(localized: "Freeze")
+        case .other: String(localized: "Other")
         }
     }
 }

@@ -15,16 +15,16 @@ extension MilestoneStatus {
         }
     }
 
-    var countText: String { daysRemaining == 0 ? "Hoje" : "\(abs(daysRemaining))" }
+    var countText: String { daysRemaining == 0 ? String(localized: "Today") : "\(abs(daysRemaining))" }
 
     /// `nil` on the deadline day, when `countText` says it all.
     var caption: String? {
         switch daysRemaining {
-        case ..<(-1): "dias de atraso"
-        case -1: "dia de atraso"
+        case ..<(-1): String(localized: "days overdue")
+        case -1: String(localized: "day overdue")
         case 0: nil
-        case 1: "dia restante"
-        default: "dias restantes"
+        case 1: String(localized: "day left")
+        default: String(localized: "days left")
         }
     }
 
@@ -68,6 +68,6 @@ struct DaysRing: View {
         }
         .padding(3.5)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.caption.map { "\(status.countText) \($0)" } ?? "O prazo é hoje")
+        .accessibilityLabel(status.caption.map { "\(status.countText) \($0)" } ?? String(localized: "The deadline is today"))
     }
 }

@@ -1,13 +1,6 @@
 import Foundation
 import IntraAPI
 
-/// Latest intra data and, if the last attempt failed, the reason.
-struct IntraState: Codable, Equatable {
-    var snapshot: IntraSnapshot?
-    var error: String?
-    var needsLogin = false
-}
-
 enum IntraSync {
     static var saved: IntraState { SharedFile.intra.load() ?? IntraState() }
 
@@ -16,15 +9,14 @@ enum IntraSync {
     static func refresh(ifOlderThan age: TimeInterval = 0) async -> IntraState {
         var state = saved
         guard KeychainStore().loadToken() != nil else { return state }
-        if let last = state.snapshot?.fetchedAt, state.error == nil, Date.now.timeIntervalSince(last) < age { return state }
+        if let last = state.snapshot?.fetchedAt, state.message == nil, Date.now.timeIntervalSince(last) < age { return state }
 
         do {
             state = IntraState(snapshot: try await IntraClient(store: KeychainStore()).fetchSnapshot())
         } catch is CancellationError {
             return state
         } catch {
-            state.error = error is URLError ? "Sem ligação ao intra." : error.localizedDescription
-            state.needsLogin = (error as? IntraError)?.needsUser ?? false
+            state = IntraState(snapshot: state.snapshot, failure: IntraError(error))
         }
         // Logged out during the fetch: do not bring the deleted data back.
         guard KeychainStore().loadCredentials() != nil else { return saved }
@@ -40,11 +32,11 @@ enum IntraSync {
 
 extension IntraSnapshot {
     var levelText: String {
-        level?.formatted(.number.precision(.fractionLength(2)).locale(Locale(identifier: "pt_PT"))) ?? "–"
+        level.map(Campus.format.level) ?? "–"
     }
 
     var projectText: String {
-        guard let first = projects.first else { return "Nenhum" }
+        guard let first = projects.first else { return String(localized: "None") }
         return projects.count > 1 ? "\(first.name) +\(projects.count - 1)" : first.name
     }
 }

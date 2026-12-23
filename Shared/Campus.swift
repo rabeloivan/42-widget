@@ -5,28 +5,19 @@ import PaceCore
 enum Campus {
     static let timeZone = TimeZone(identifier: "Europe/Lisbon")!
     static var today: Day { Day(.now, in: timeZone) }
+
+    /// In the language the system chose for this app: Portuguese, or English for everyone else.
+    static let format = PaceFormat(
+        language: AppLanguage(localization: Bundle.main.preferredLocalizations.first), timeZone: timeZone)
 }
 
 extension Day {
     var campusDate: Date { startDate(in: Campus.timeZone) }
-
-    var shortText: String {
-        var style = Date.FormatStyle(locale: Locale(identifier: "pt_PT"), timeZone: Campus.timeZone)
-        style = style.day().month(.abbreviated)
-        return campusDate.formatted(style)
-    }
-
-    var fullText: String {
-        var style = Date.FormatStyle(locale: Locale(identifier: "pt_PT"), timeZone: Campus.timeZone)
-        style = style.day(.twoDigits).month(.twoDigits).year()
-        return campusDate.formatted(style)
-    }
+    var shortText: String { Campus.format.short(self) }
+    var fullText: String { Campus.format.full(self) }
 }
 
 extension Date {
     /// For example "20/12, 15:00", in campus time.
-    var agendaText: String {
-        formatted(Date.FormatStyle(locale: Locale(identifier: "pt_PT"), timeZone: Campus.timeZone)
-            .day(.twoDigits).month(.twoDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-    }
+    var agendaText: String { Campus.format.agenda(self) }
 }
