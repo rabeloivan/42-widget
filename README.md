@@ -98,9 +98,6 @@ Yes, in the system settings. On the Mac: **System Settings > General > Language 
 | Medium | The same, plus level, current project, evaluation points and hours on campus this week |
 | Large | The same as medium, plus the hours of each day, your next evaluations and events, and your last 2 finished projects with their marks |
 
-The ring and the light in the corner turn orange in the last 3 days and red after the deadline. If you set
-when the milestone started, the ring shows how much of it has passed.
-
 In the large widget, evaluations and events share one list, by date. The events you registered for are white, with a check on
 the calendar; the other campus events are grey. The week starts on Monday.
 
@@ -109,6 +106,22 @@ finished projects.
 
 The widget asks the intra for new data about every 45 minutes, but the system decides the exact moment. Data over 6 hours
 old is marked with its date.
+
+### Widget Colors
+
+The color tells you how close the deadline is, in all three sizes:
+
+| Days left | Color |
+| --- | --- |
+| 4 or more | Teal |
+| 3 or fewer, and the deadline day | Orange |
+| Deadline of pace 24 passed: blackhole | Red |
+
+![The small, medium and large widgets on three days of the same milestone in pace 24: teal with 17 days left, orange with 2 days left, and red with the deadline 2 days overdue](assets/widget-colors.png)
+
+It changes at midnight, Lisbon time, even without a connection. In the other paces, a missed deadline
+[moves you to the next one](#the-deadline), so the widget shows the new deadline instead of red. If you set when the
+milestone started, the ring also shows how much of it has passed.
 
 ## The Deadline
 
@@ -125,6 +138,18 @@ kickoff + days of the pace + extra days + calibration
 | **Plan** | Sets the kickoff, the pace (8, 12, 15, 18, 22 or 24 months) and the current milestone |
 | **Calibration** | Enter the deadline the intra shows, and the app keeps the difference |
 | **Extra days** | Adds days you were given: compensation, event, bonus, freeze or other. They stay if you change the pace |
+
+The day after a missed deadline, the app and the widget move to the next pace by themselves: from 18 to 22, for example.
+Extra days and calibration stay. The app tells you when you open it, so you can check the new deadline on the intra. Pace 24
+has no next one: missing its deadline is the blackhole.
+
+<details>
+<summary><b>It changed my pace, but I finished the milestone in time.</b></summary>
+
+Press **I finished the milestone in time** in the notice: you get your pace back and move to the next milestone. The app does
+not know when you finish a milestone, so change **Current milestone** yourself each time.
+
+</details>
 
 <details>
 <summary><b>I calibrated and then got more days. What do I do?</b></summary>

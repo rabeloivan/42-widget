@@ -9,6 +9,16 @@ struct PaceSettings: Codable, Equatable {
     var milestone: Milestone
     /// Day the current milestone started (optional, only for the progress ring).
     var milestoneStartedOn: Day?
+    /// The pace whose deadline was missed, until the user confirms the change.
+    var missedPace: Pace?
+
+    /// With the pace of that day, after any missed deadline.
+    func updated(on today: Day) -> PaceSettings {
+        var new = self
+        new.plan = plan.movedToNextPace(milestone: milestone, today: today)
+        if new.plan.pace != plan.pace { new.missedPace = missedPace ?? plan.pace }
+        return new
+    }
 
     func status(on today: Day) -> MilestoneStatus {
         plan.status(milestone: milestone, startedOn: milestoneStartedOn, today: today)

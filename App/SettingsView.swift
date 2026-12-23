@@ -11,7 +11,9 @@ struct SettingsView: View {
     @State private var addingDays = false
     @State private var saveError: String?
 
-    private var status: MilestoneStatus { settings.status(on: today) }
+    /// While editing, the pace may be one whose deadline has passed: it is saved only on opening the app.
+    private var current: PaceSettings { settings.updated(on: today) }
+    private var status: MilestoneStatus { current.status(on: today) }
 
     var body: some View {
         NavigationStack {
@@ -36,7 +38,10 @@ struct SettingsView: View {
         // The only color is the state of the deadline.
         .tint(.primary)
         .campusEnvironment()
-        .onAppear { intraDeadline = status.deadline.campusDate }
+        .onAppear {
+            settings = current
+            intraDeadline = status.deadline.campusDate
+        }
         .onChange(of: settings) { _, new in
             do {
                 try PaceStore.save(new)
@@ -45,10 +50,13 @@ struct SettingsView: View {
             } catch {
                 saveError = error.localizedDescription
             }
-            intraDeadline = new.status(on: today).deadline.campusDate
+            intraDeadline = new.updated(on: today).status(on: today).deadline.campusDate
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { today = Campus.today }
+            if phase == .active {
+                today = Campus.today
+                settings = settings.updated(on: today)
+            }
         }
     }
 
@@ -59,13 +67,14 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Deadline").font(.callout).fontWeight(.medium).foregroundStyle(.secondary)
                     Text(status.deadline.fullText).font(.title).fontWeight(.semibold).monospacedDigit()
-                    Text(verbatim: "Milestone \(status.milestone.rawValue) · Pace \(settings.plan.pace.rawValue)")
-                    Text("End of core: \(settings.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
+                    Text(verbatim: "Milestone \(status.milestone.rawValue) · Pace \(current.plan.pace.rawValue)")
+                    Text("End of core: \(current.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
                 }
                 .font(.callout)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             }
+            if let missed = current.missedPace { missedPaceNotice(missed) }
             if let saveError {
                 Label("Could not save: \(saveError)", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
@@ -77,6 +86,34 @@ struct SettingsView: View {
         .clipShape(.rect(cornerRadius: 14, style: .continuous))
     }
 
+    private func missedPaceNotice(_ missed: Pace) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("The deadline of pace \(missed.rawValue) passed, so this is now pace \(current.plan.pace.rawValue). Check it on the intra.",
+                  systemImage: "exclamationmark.triangle")
+                .font(.callout)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("OK") {
+                    var new = current
+                    new.missedPace = nil
+                    settings = new
+                }
+                if let next = Milestone(rawValue: settings.milestone.rawValue + 1) {
+                    Button("I finished the milestone in time") {
+                        var new = current
+                        new.plan.pace = missed
+                        new.milestone = next
+                        new.milestoneStartedOn = nil
+                        new.missedPace = nil
+                        settings = new
+                    }
+                }
+            }
+            .buttonStyle(PillButtonStyle())
+        }
+    }
+
     private var planSection: some View {
         CardSection("Plan") {
             VStack(spacing: 10) {
@@ -84,7 +121,10 @@ struct SettingsView: View {
                     DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
                 }
                 SettingRow("Pace") {
-                    Picker("Pace", selection: $settings.plan.pace) {
+                    Picker("Pace", selection: Binding(
+                        get: { settings.plan.pace },
+                        set: { settings.plan.pace = $0; settings.missedPace = nil }
+                    )) {
                         ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) months").tag($0) }
                     }
                     .fixedSize()
@@ -94,7 +134,10 @@ struct SettingsView: View {
                         ForEach(Milestone.allCases, id: \.self) { Text("Milestone \($0.rawValue)").tag($0) }
                     }
                     .fixedSize()
-                    .onChange(of: settings.milestone) { settings.milestoneStartedOn = nil }
+                    .onChange(of: settings.milestone) {
+                        settings.milestoneStartedOn = nil
+                        settings.missedPace = nil
+                    }
                 }
                 SettingRow("I know when the milestone started") {
                     Toggle("I know when the milestone started", isOn: Binding(
@@ -126,6 +169,7 @@ struct SettingsView: View {
                 Button("Match the intra") {
                     settings.plan.calibrate(
                         milestone: settings.milestone, intraDeadline: Day(intraDeadline, in: Campus.timeZone))
+                    settings.missedPace = nil
                 }
                 .buttonStyle(PillButtonStyle())
                 let days = settings.plan.calibrationDays

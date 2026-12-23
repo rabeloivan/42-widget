@@ -9,6 +9,8 @@ struct PaceEntry: TimelineEntry {
     var intra = IntraState()
 
     var today: Day { Day(date, in: Campus.timeZone) }
+    /// The app may not have been opened since a missed deadline.
+    var current: PaceSettings? { settings?.updated(on: today) }
 }
 
 struct PaceProvider: TimelineProvider {
@@ -82,7 +84,7 @@ struct PaceWidgetView: View {
 
     var body: some View {
         Group {
-            if let settings = entry.settings {
+            if let settings = entry.current {
                 let status = settings.status(on: entry.today)
                 switch family {
                 case .systemMedium: MediumView(settings: settings, status: status, intra: entry.intra, now: entry.date)
@@ -102,7 +104,7 @@ struct PaceWidgetView: View {
         // The widget cannot grow or scroll, so larger text would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .containerBackground(for: .widget) {
-            WidgetBackground(tint: entry.settings?.status(on: entry.today).tint ?? .pace)
+            WidgetBackground(tint: entry.current?.status(on: entry.today).tint ?? .pace)
         }
     }
 }

@@ -57,6 +57,30 @@ private func samplePlan() -> PacePlan {
     #expect(late.daysRemaining == -1)
 }
 
+@Test func missedDeadlineMovesToTheNextPaceTheDayAfter() {
+    let plan = PacePlan(kickoff: day(2027, 1, 16), pace: .months18)
+    #expect(plan.deadline(for: .m1) == day(2027, 3, 29))
+    #expect(plan.movedToNextPace(milestone: .m1, today: day(2027, 3, 29)) == plan)
+    let moved = plan.movedToNextPace(milestone: .m1, today: day(2027, 3, 30))
+    #expect(moved.pace == .months22)
+    #expect(moved.deadline(for: .m1) == day(2027, 4, 14))
+}
+
+@Test func movingToTheNextPaceKeepsExtraDaysAndCalibration() {
+    var plan = samplePlan()
+    plan.adjustments.append(DayAdjustment(days: 2, reason: .compensation, grantedOn: day(2027, 4, 20)))
+    let moved = plan.movedToNextPace(milestone: .m1, today: day(2027, 5, 4))
+    #expect(moved.pace == .months18)
+    #expect(moved.deadline(for: .m1) == day(2027, 5, 15))
+}
+
+@Test func severalMissedDeadlinesEndInTheLastPace() {
+    let plan = PacePlan(kickoff: day(2027, 1, 1), pace: .months8)
+    let moved = plan.movedToNextPace(milestone: .m0, today: day(2027, 3, 1))
+    #expect(moved.pace == .months24)
+    #expect(moved.status(milestone: .m0, today: day(2027, 3, 1)).isOverdue)
+}
+
 @Test func tableMatchesIntra() {
     let expected: [Pace: [Int]] = [
         .months8: [8, 32, 54, 90, 141, 212, 244],

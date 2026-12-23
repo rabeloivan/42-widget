@@ -45,6 +45,14 @@ public struct PacePlan: Hashable, Codable, Sendable {
         calibrationDays += deadline(for: milestone).days(until: intraDeadline)
     }
 
+    /// The plan as the intra has it on that day: each missed deadline moves to the next pace.
+    /// Only the last pace can stay overdue.
+    public func movedToNextPace(milestone: Milestone, today: Day) -> PacePlan {
+        var plan = self
+        while plan.deadline(for: milestone) < today, let next = plan.pace.next { plan.pace = next }
+        return plan
+    }
+
     public func status(milestone: Milestone, startedOn: Day? = nil, today: Day) -> MilestoneStatus {
         MilestoneStatus(milestone: milestone, deadline: deadline(for: milestone), startedOn: startedOn, today: today)
     }
