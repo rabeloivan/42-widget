@@ -1208,23 +1208,6 @@
         }
       }
     },
-    "day overdue" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "day overdue"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dia de atraso"
-          }
-        }
-      }
-    },
     "days left" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1238,23 +1221,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dias restantes"
-          }
-        }
-      }
-    },
-    "days overdue" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "days overdue"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dias de atraso"
           }
         }
       }

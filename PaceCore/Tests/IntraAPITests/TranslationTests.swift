@@ -88,6 +88,4 @@ private func bundle(_ language: String) throws -> Bundle {
     func portuguese(_ key: String) -> String? { catalog.strings[key]?.localizations?["pt-PT"]?.stringUnit?.value }
     #expect(portuguese("day left") == "dia restante")
     #expect(portuguese("days left") == "dias restantes")
-    #expect(portuguese("day overdue") == "dia de atraso")
-    #expect(portuguese("days overdue") == "dias de atraso")
 }

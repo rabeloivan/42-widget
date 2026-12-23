@@ -52,20 +52,22 @@ struct StateLight: View {
 extension MilestoneStatus {
     var tint: Color {
         switch daysRemaining {
-        case ..<0: .red
-        case 0...3: .orange
+        case ...3: .red
+        case 4...7: .orange
         default: .pace
         }
     }
 
-    var countText: String { daysRemaining == 0 ? String(localized: "Today") : "\(abs(daysRemaining))" }
+    /// Only the last pace can be overdue, and then the days no longer matter.
+    var countText: String {
+        if isOverdue { return "Blackhole" }
+        return daysRemaining == 0 ? String(localized: "Today") : "\(daysRemaining)"
+    }
 
-    /// `nil` on the deadline day, when `countText` says it all.
+    /// `nil` when `countText` says it all.
     var caption: String? {
         switch daysRemaining {
-        case ..<(-1): String(localized: "days overdue")
-        case -1: String(localized: "day overdue")
-        case 0: nil
+        case ...0: nil
         case 1: String(localized: "day left")
         default: String(localized: "days left")
         }
@@ -96,7 +98,7 @@ struct DaysRing: View {
                     Text(status.countText)
                         .font(.system(size: diameter * 0.36, weight: .semibold))
                         .monospacedDigit()
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.3)
                     if let caption = status.caption {
                         Text(caption)
                             .font(.caption)
@@ -111,6 +113,7 @@ struct DaysRing: View {
         }
         .padding(3.5)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.caption.map { "\(status.countText) \($0)" } ?? String(localized: "The deadline is today"))
+        .accessibilityLabel(status.caption.map { "\(status.countText) \($0)" } 
+            ?? (status.isOverdue ? status.countText : String(localized: "The deadline is today")))
     }
 }

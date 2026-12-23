@@ -113,15 +113,16 @@ The color tells you how close the deadline is, in all three sizes:
 
 | Days left | Color |
 | --- | --- |
-| 4 or more | Teal |
-| 3 or fewer, and the deadline day | Orange |
-| Deadline of pace 24 passed: blackhole | Red |
+| 8 or more | Teal |
+| 4 to 7 | Orange |
+| 3 or fewer, and the deadline day | Red |
 
-![The small, medium and large widgets on three days of the same milestone in pace 24: teal with 17 days left, orange with 2 days left, and red with the deadline 2 days overdue](assets/widget-colors.png)
+![The small, medium and large widgets on three days of the same milestone: teal with 17 days left, orange with 5 days left, and red with 2 days left](assets/widget-colors.png)
 
-It changes at midnight, Lisbon time, even without a connection. In the other paces, a missed deadline
-[moves you to the next one](#the-deadline), so the widget shows the new deadline instead of red. If you set when the
-milestone started, the ring also shows how much of it has passed.
+It changes at midnight, Lisbon time, even without a connection. A missed deadline
+[moves you to the next pace](#the-deadline), and the color follows the new deadline. In pace 24 there is no next one: the
+widget stays red and shows "Blackhole". If you set when the milestone started, the ring also shows how much of it has
+passed.
 
 ## The Deadline
 
