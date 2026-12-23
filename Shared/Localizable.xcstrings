@@ -18,19 +18,19 @@
         }
       }
     },
-    "42 Pace" : {
+    "42 Widget" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "42 Pace"
+            "value" : "42 Widget"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "42 Pace"
+            "value" : "42 Widget"
           }
         }
       }

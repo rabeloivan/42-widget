@@ -11,7 +11,7 @@ built="$derived/Build/Products/Release/Widget42.app"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 if pgrep -xq Widget42; then
-    echo "Quit the 42 Pace app first (or press Stop in Xcode)." >&2
+    echo "Quit the 42 Widget app first (or press Stop in Xcode)." >&2
     exit 1
 fi
 

@@ -1,4 +1,4 @@
-# 42 Pace
+# 42 Widget
 
 An app and widget for iPhone and Mac that shows 42 students their milestone deadline, hours on campus, evaluations, events
 and marks, without opening the intra:
@@ -73,7 +73,7 @@ login and the intra data.
 
 1. In the app, under **Plan**, set your kickoff date, your pace and your current milestone.
 2. Compare **Deadline** with the deadline on the intra. If they differ, see [The Deadline](#the-deadline).
-3. Add the **42 Pace** widget: on the Mac, right-click the desktop and choose **Edit Widgets**; on the iPhone, touch and
+3. Add **42 Widget**: on the Mac, right-click the desktop and choose **Edit Widgets**; on the iPhone, touch and
    hold the Home Screen and add it from the widget gallery.
 
 When you move to the next milestone, change it in the app: the intra API does not say which one you are in.
@@ -87,7 +87,7 @@ Portuguese, from any country, and English for the rest. Dates are always day fir
 <summary><b>Can I use another language only for this app?</b></summary>
 
 Yes, in the system settings. On the Mac: **System Settings > General > Language & Region > Applications**. On the iPhone:
-**Settings > Apps > 42 Pace > Language**, which appears when the iPhone has more than one preferred language.
+**Settings > Apps > 42 Widget > Language**, which appears when the iPhone has more than one preferred language.
 
 </details>
 

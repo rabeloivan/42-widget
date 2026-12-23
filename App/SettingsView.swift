@@ -30,7 +30,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
             }
             .background { Rectangle().fill(.paceBackground).ignoresSafeArea() }
-            .navigationTitle("42 Pace")
+            .navigationTitle("42 Widget")
             .sheet(isPresented: $addingDays) {
                 AddDaysView { settings.plan.adjustments.append($0) }
             }

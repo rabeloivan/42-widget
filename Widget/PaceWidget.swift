@@ -259,7 +259,7 @@ private struct NoticeRow: View {
 struct PaceWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PaceWidget", provider: PaceProvider()) { PaceWidgetView(entry: $0) }
-            .configurationDisplayName("42 Pace")
+            .configurationDisplayName("42 Widget")
             .description("Milestone deadline and intra data.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             // The views set their own, tighter margins.
