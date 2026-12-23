@@ -152,15 +152,17 @@ public struct IntraClient: Sendable {
 
     public func fetchSnapshot() async throws -> IntraSnapshot {
         let me: MeResponse = try await get("/v2/me")
-        try await Task.sleep(for: spacing)
         let upcoming = "filter[future]=true&sort=begin_at&page[size]=10"
-        let evaluations: [ScaleTeamResponse]? = try? await get("/v2/me/scale_teams?\(upcoming)")
-
+        let evaluations: [ScaleTeamResponse]? = try await optional("/v2/me/scale_teams?\(upcoming)")
+        let registered: [EventResponse]? = try await optional("/v2/users/\(me.id)/events?\(upcoming)")
         var events: [EventResponse]?
         if let campus = me.campusID {
-            try await Task.sleep(for: spacing)
-            events = try? await get("/v2/campus/\(campus)/cursus/\(commonCoreCursus)/events?\(upcoming)")
+            events = try await optional("/v2/campus/\(campus)/cursus/\(commonCoreCursus)/events?\(upcoming)")
         }
+        let campusDays: [String: String]? = try await optional("/v2/users/\(me.id)/locations_stats")
+        // Enough for the current week in any time zone.
+        let firstDay = now().addingTimeInterval(-14 * 86_400).formatted(.iso8601.year().month().day())
+
         return IntraSnapshot(
             fetchedAt: now(),
             login: me.login,
@@ -169,11 +171,39 @@ public struct IntraClient: Sendable {
             wallet: me.wallet,
             projects: me.activeProjects,
             evaluations: evaluations?.map { $0.evaluation(me: me) }.sorted { $0.beginAt < $1.beginAt },
-            events: events?.map { .init(id: $0.id, name: $0.name, beginAt: $0.beginAt, location: $0.location) }
-                .sorted { $0.beginAt < $1.beginAt },
+            events: Self.merge(events, registered: registered),
             cursusBeginAt: me.commonCore?.beginAt,
-            blackholedAt: me.commonCore?.blackholedAt
+            blackholedAt: me.commonCore?.blackholedAt,
+            campusTime: campusDays.map { campusSeconds($0, since: firstDay) },
+            finishedProjects: me.finishedProjects
         )
+    }
+
+    /// Campus events plus the ones the user registered for, which may be further ahead than the first page.
+    private static func merge(_ events: [EventResponse]?, registered: [EventResponse]?) -> [IntraSnapshot.Event]? {
+        guard events != nil || registered != nil else { return nil }
+        let mine = Set((registered ?? []).map(\.id))
+        let others = (events ?? []).filter { !mine.contains($0.id) }
+        return ((registered ?? []) + others)
+            .map {
+                .init(id: $0.id, name: $0.name, beginAt: $0.beginAt, location: $0.location,
+                      isRegistered: registered == nil ? nil : mine.contains($0.id))
+            }
+            .sorted { $0.beginAt < $1.beginAt }
+    }
+
+    /// `nil` if it fails: only `/v2/me` is required. Tries once more after "too many requests",
+    /// because the app and the widget share the limit.
+    private func optional<T: Decodable>(_ path: String) async throws -> T? {
+        try await Task.sleep(for: spacing)
+        do {
+            return try await get(path)
+        } catch IntraError.rateLimited {
+            try await Task.sleep(for: spacing * 2)
+            return try? await get(path)
+        } catch {
+            return nil
+        }
     }
 
     private func get<T: Decodable>(_ path: String) async throws -> T {

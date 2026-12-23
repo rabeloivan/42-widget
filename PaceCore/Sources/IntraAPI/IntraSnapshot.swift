@@ -35,12 +35,31 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
         public var name: String
         public var beginAt: Date
         public var location: String?
+        /// `nil` in older files, or if the intra did not say.
+        public var isRegistered: Bool?
 
-        public init(id: Int, name: String, beginAt: Date, location: String?) {
+        public init(id: Int, name: String, beginAt: Date, location: String?, isRegistered: Bool? = nil) {
             self.id = id
             self.name = name
             self.beginAt = beginAt
             self.location = location
+            self.isRegistered = isRegistered
+        }
+    }
+
+    public struct FinishedProject: Codable, Equatable, Sendable, Identifiable {
+        public var id: Int
+        public var name: String
+        public var mark: Int?
+        public var passed: Bool
+        public var markedAt: Date
+
+        public init(id: Int, name: String, mark: Int?, passed: Bool, markedAt: Date) {
+            self.id = id
+            self.name = name
+            self.mark = mark
+            self.passed = passed
+            self.markedAt = markedAt
         }
     }
 
@@ -55,10 +74,15 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
     public var events: [Event]?
     public var cursusBeginAt: Date?
     public var blackholedAt: Date?
+    /// Seconds on campus by day ("2026-12-23"), only the last days. `nil` if the intra did not answer.
+    public var campusTime: [String: TimeInterval]?
+    /// Newest first. `nil` in files from older versions.
+    public var finishedProjects: [FinishedProject]?
 
     public init(
         fetchedAt: Date, login: String? = nil, level: Double?, correctionPoints: Int?, wallet: Int?, projects: [Project],
-        evaluations: [Evaluation]?, events: [Event]?, cursusBeginAt: Date? = nil, blackholedAt: Date? = nil
+        evaluations: [Evaluation]?, events: [Event]?, cursusBeginAt: Date? = nil, blackholedAt: Date? = nil,
+        campusTime: [String: TimeInterval]? = nil, finishedProjects: [FinishedProject]? = nil
     ) {
         self.fetchedAt = fetchedAt
         self.login = login
@@ -70,6 +94,21 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
         self.events = events
         self.cursusBeginAt = cursusBeginAt
         self.blackholedAt = blackholedAt
+        self.campusTime = campusTime
+        self.finishedProjects = finishedProjects
+    }
+
+    /// Seconds on campus for each day of the week of `date`, Monday first.
+    /// `nil` if the intra did not answer.
+    public func campusWeek(of date: Date, in timeZone: TimeZone) -> [TimeInterval]? {
+        guard let campusTime else { return nil }
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = timeZone
+        guard let monday = calendar.dateInterval(of: .weekOfYear, for: date)?.start else { return nil }
+        let format = Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day()
+        return (0..<7).map { offset in
+            calendar.date(byAdding: .day, value: offset, to: monday).flatMap { campusTime[$0.formatted(format)] } ?? 0
+        }
     }
 
     /// Too old to show without saying when it was fetched. The widget normally refreshes
@@ -90,6 +129,16 @@ struct MeResponse: Decodable {
         var status: String?
         var cursusIds: [Int]?
         var project: Project
+        var finalMark: Int?
+        var validated: Bool?
+        var markedAt: Date?
+
+        private enum CodingKeys: String, CodingKey {
+            case status, cursusIds, project, finalMark, markedAt
+            case validated = "validated?"
+        }
+
+        var isCommonCore: Bool { cursusIds?.contains(commonCoreCursus) ?? true }
     }
 
     var id: Int
@@ -107,10 +156,19 @@ struct MeResponse: Decodable {
     var activeProjects: [IntraSnapshot.Project] {
         let active: Set = ["in_progress", "waiting_for_correction", "searching_a_group", "creating_group"]
         return projectsUsers.compactMap { item in
-            guard let status = item.status, active.contains(status),
-                  item.cursusIds?.contains(commonCoreCursus) ?? true else { return nil }
+            guard let status = item.status, active.contains(status), item.isCommonCore else { return nil }
             return .init(id: item.project.id, name: item.project.name, status: status)
         }
+    }
+
+    /// The last ones with a result, newest first.
+    var finishedProjects: [IntraSnapshot.FinishedProject] {
+        let finished = projectsUsers.compactMap { item -> IntraSnapshot.FinishedProject? in
+            guard item.status == "finished", item.isCommonCore,
+                  let markedAt = item.markedAt, let passed = item.validated else { return nil }
+            return .init(id: item.project.id, name: item.project.name, mark: item.finalMark, passed: passed, markedAt: markedAt)
+        }
+        return Array(finished.sorted { $0.markedAt > $1.markedAt }.prefix(5))
     }
 }
 
@@ -146,6 +204,15 @@ struct EventResponse: Decodable {
     var name: String
     var beginAt: Date
     var location: String?
+}
+
+/// Campus hours by day, as the intra sends them: `{"2026-12-23": "07:41:12.345678"}`.
+func campusSeconds(_ days: [String: String], since first: String) -> [String: TimeInterval] {
+    days.filter { $0.key >= first }.compactMapValues { text in
+        let parts = text.split(separator: ":").map { Double($0) }
+        guard parts.count == 3, let hours = parts[0], let minutes = parts[1], let seconds = parts[2] else { return nil }
+        return hours * 3600 + minutes * 60 + seconds
+    }
 }
 
 extension JSONDecoder {

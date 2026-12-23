@@ -15,20 +15,26 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                summarySection
-                IntraSection()
-                planSection
-                calibrationSection
-                adjustmentsSection
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    summaryCard
+                    IntraSection()
+                    planSection
+                    calibrationSection
+                    adjustmentsSection
+                }
+                .padding(16)
+                .frame(maxWidth: 620)
+                .frame(maxWidth: .infinity)
             }
-            .formStyle(.grouped)
+            .background { Rectangle().fill(.paceBackground).ignoresSafeArea() }
             .navigationTitle("42 Pace")
             .sheet(isPresented: $addingDays) {
                 AddDaysView { settings.plan.adjustments.append($0) }
             }
         }
-        .tint(.pace)
+        // The only color is the state of the deadline.
+        .tint(.primary)
         .campusEnvironment()
         .onAppear { intraDeadline = status.deadline.campusDate }
         .onChange(of: settings) { _, new in
@@ -46,89 +52,116 @@ struct SettingsView: View {
         }
     }
 
-    private var summarySection: some View {
-        Section {
+    private var summaryCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 20) {
-                DaysRing(status: status).frame(width: 110, height: 110)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Milestone \(status.milestone.rawValue)").font(.headline)
-                    Text("Deadline: \(status.deadline.fullText)")
+                DaysRing(status: status).frame(width: 116, height: 116)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Deadline").font(.callout).fontWeight(.medium).foregroundStyle(.secondary)
+                    Text(status.deadline.fullText).font(.title).fontWeight(.semibold).monospacedDigit()
+                    Text(verbatim: "Milestone \(status.milestone.rawValue) · Pace \(settings.plan.pace.rawValue)")
                     Text("End of core: \(settings.plan.deadline(for: .m6).fullText)").foregroundStyle(.secondary)
                 }
-                .font(.subheadline)
+                .font(.callout)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
-            .padding(.vertical, 4)
             if let saveError {
                 Label("Could not save: \(saveError)", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
             }
         }
+        .padding(.vertical, 8)
+        .background { StateLight(tint: status.tint).padding(-20) }
+        .settingsCard()
+        .clipShape(.rect(cornerRadius: 14, style: .continuous))
     }
 
     private var planSection: some View {
-        Section("Plan") {
-            DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
-            Picker("Pace", selection: $settings.plan.pace) {
-                ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) months").tag($0) }
+        CardSection("Plan") {
+            VStack(spacing: 10) {
+                SettingRow("Kickoff (KO)") {
+                    DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
+                }
+                SettingRow("Pace") {
+                    Picker("Pace", selection: $settings.plan.pace) {
+                        ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) months").tag($0) }
+                    }
+                    .fixedSize()
+                }
+                SettingRow("Current milestone") {
+                    Picker("Current milestone", selection: $settings.milestone) {
+                        ForEach(Milestone.allCases, id: \.self) { Text("Milestone \($0.rawValue)").tag($0) }
+                    }
+                    .fixedSize()
+                    .onChange(of: settings.milestone) { settings.milestoneStartedOn = nil }
+                }
+                SettingRow("I know when the milestone started") {
+                    Toggle("I know when the milestone started", isOn: Binding(
+                        get: { settings.milestoneStartedOn != nil },
+                        set: { settings.milestoneStartedOn = $0 ? today : nil }
+                    ))
+                    .toggleStyle(.switch)
+                    // White on white with the tint of the window.
+                    .tint(.gray)
+                }
+                if let start = settings.milestoneStartedOn {
+                    SettingRow("Milestone start") {
+                        DatePicker("Milestone start", selection: dayBinding(Binding(
+                            get: { start }, set: { settings.milestoneStartedOn = $0 }
+                        )), displayedComponents: .date)
+                    }
+                }
             }
-            Picker("Current milestone", selection: $settings.milestone) {
-                ForEach(Milestone.allCases, id: \.self) { Text("Milestone \($0.rawValue)").tag($0) }
-            }
-            .onChange(of: settings.milestone) { settings.milestoneStartedOn = nil }
-            Toggle("I know when the milestone started", isOn: Binding(
-                get: { settings.milestoneStartedOn != nil },
-                set: { settings.milestoneStartedOn = $0 ? today : nil }
-            ))
-            if let start = settings.milestoneStartedOn {
-                DatePicker("Milestone start", selection: dayBinding(Binding(
-                    get: { start }, set: { settings.milestoneStartedOn = $0 }
-                )), displayedComponents: .date)
-            }
+            .settingsCard()
         }
     }
 
     private var calibrationSection: some View {
-        Section {
-            DatePicker("Deadline on the intra", selection: $intraDeadline, displayedComponents: .date)
-            Button("Match the intra") {
-                settings.plan.calibrate(
-                    milestone: settings.milestone, intraDeadline: Day(intraDeadline, in: Campus.timeZone))
+        CardSection("Calibration") {
+            VStack(alignment: .leading, spacing: 10) {
+                SettingRow("Deadline on the intra") {
+                    DatePicker("Deadline on the intra", selection: $intraDeadline, displayedComponents: .date)
+                }
+                Button("Match the intra") {
+                    settings.plan.calibrate(
+                        milestone: settings.milestone, intraDeadline: Day(intraDeadline, in: Campus.timeZone))
+                }
+                .buttonStyle(PillButtonStyle())
+                let days = settings.plan.calibrationDays
+                if abs(days) == 1 {
+                    CardNote("Current calibration: \(Campus.format.signed(days)) day. Use the date the intra shows for the current milestone.")
+                } else {
+                    CardNote("Current calibration: \(Campus.format.signed(days)) days. Use the date the intra shows for the current milestone.")
+                }
             }
-        } header: {
-            Text("Calibration")
-        } footer: {
-            let days = settings.plan.calibrationDays
-            if abs(days) == 1 {
-                Text("Current calibration: \(Campus.format.signed(days)) day. Use the date the intra shows for the current milestone.")
-            } else {
-                Text("Current calibration: \(Campus.format.signed(days)) days. Use the date the intra shows for the current milestone.")
-            }
+            .settingsCard()
         }
     }
 
     private var adjustmentsSection: some View {
-        Section {
-            ForEach(settings.plan.adjustments) { adjustment in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(adjustment.note.isEmpty ? adjustment.reason.label : adjustment.note)
-                        Text(verbatim: "\(adjustment.reason.label) · \(adjustment.grantedOn.fullText)")
-                            .font(.caption).foregroundStyle(.secondary)
+        CardSection("Extra days") {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(settings.plan.adjustments) { adjustment in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(adjustment.note.isEmpty ? adjustment.reason.label : adjustment.note)
+                            Text(verbatim: "\(adjustment.reason.label) · \(adjustment.grantedOn.fullText)")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(Campus.format.signed(adjustment.days)).fontWeight(.semibold).monospacedDigit()
+                        Button("Remove", systemImage: "trash", role: .destructive) {
+                            settings.plan.adjustments.removeAll { $0.id == adjustment.id }
+                        }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
                     }
-                    Spacer()
-                    Text(Campus.format.signed(adjustment.days)).monospacedDigit()
-                    Button("Remove", systemImage: "trash", role: .destructive) {
-                        settings.plan.adjustments.removeAll { $0.id == adjustment.id }
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
                 }
+                Button("Add days", systemImage: "plus") { addingDays = true }.buttonStyle(PillButtonStyle())
+                CardNote("Add only the days that the intra deadline did not include yet when you calibrated.")
             }
-            Button("Add days", systemImage: "plus") { addingDays = true }
-        } header: {
-            Text("Extra days")
-        } footer: {
-            Text("Add only the days that the intra deadline did not include yet when you calibrated.")
+            .settingsCard()
         }
     }
 

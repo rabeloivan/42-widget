@@ -3,9 +3,10 @@
 An app and widget for iPhone and Mac that shows 42 students how many days are left until their milestone deadline, without
 opening the intra:
 
-- **[Three widget sizes](#widget-sizes):** from just the deadline to your upcoming evaluations and campus events.
+- **[Three widget sizes](#widget-sizes):** from just the deadline to your hours on campus, what is next and your
+  last projects.
 - **[The deadline of your pace](#the-deadline):** computed on your device, with your extra days included.
-- **Live intra data:** level, current project and evaluation points.
+- **Live intra data:** level, current project, evaluation points, hours on campus and marks.
 - **Works offline:** the countdown keeps moving for a week without a connection.
 - **Your data stays with you:** the app talks only to the intra, with your own API application.
 
@@ -13,7 +14,7 @@ opening the intra:
 
 **Status:** there is no download yet. You build it in Xcode with your own Apple account, which can be a free one.
 
-![The small, medium and large widgets, each with 17 days left in Milestone 1; the large one also lists evaluations and events](assets/widget-sizes.png)
+![The small, medium and large widgets, each with 17 days left in Milestone 1; the large one also shows the hours on campus, what is next and the finished projects](assets/widget-sizes.png)
 
 ## Install
 
@@ -94,11 +95,17 @@ Yes, in the system settings. On the Mac: **System Settings > General > Language 
 | Size | What it shows |
 | --- | --- |
 | Small | Days left, milestone, deadline and pace |
-| Medium | The same, plus level, current project and evaluation points |
-| Large | The same as medium, plus up to 3 evaluations and 3 campus events |
+| Medium | The same, plus level, current project, evaluation points and hours on campus this week |
+| Large | The same as medium, plus the hours of each day, your next evaluations and events, and your last 2 finished projects with their marks |
 
-The number turns orange in the last 3 days and red after the deadline. If you set when the milestone started, the ring shows
-how much of it has passed.
+The ring and the light in the corner turn orange in the last 3 days and red after the deadline. If you set
+when the milestone started, the ring shows how much of it has passed.
+
+In the large widget, evaluations and events share one list, by date. The events you registered for are white, with a check on
+the calendar; the other campus events are grey. The week starts on Monday.
+
+The app shows the same under **Intra**, with room for more: up to 6 evaluations and events, and your last 5
+finished projects.
 
 The widget asks the intra for new data about every 45 minutes, but the system decides the exact moment. Data over 6 hours
 old is marked with its date.
@@ -111,7 +118,7 @@ The intra API does not give the milestone deadline, so the app computes it:
 kickoff + days of the pace + extra days + calibration
 ```
 
-![The app settings: kickoff, pace and milestone, the deadline on the intra, and two extra days of compensation](assets/settings.png)
+![The settings in the app: kickoff, pace and milestone, the deadline on the intra, and two extra days of compensation](assets/settings.png)
 
 | In the app | What it does |
 | --- | --- |
@@ -139,6 +146,7 @@ reference.
 
 - Dates and times follow Lisbon, whatever your campus or the time zone of your device.
 - It covers the Common Core with paces, milestones 0 to 6.
+- It does not show exams or your open evaluation slots: the intra API refuses them to an application with the `public` scope.
 
 ## Update and Uninstall
 
@@ -166,9 +174,9 @@ set `DERIVED_DATA` to use another one.
 ## Development
 
 ```text
-App/        # settings and login screen
+App/        # app window: deadline, intra data, login and settings
 Widget/     # small, medium and large widgets
-Shared/     # code used by both: shared files, Keychain, refresh
+Shared/     # code used by both: shared files, Keychain, refresh, cards
 PaceCore/   # Swift package: deadline calculation (PaceCore) and API v2 client (IntraAPI)
 Config/     # Info.plist, entitlements and signing values
 scripts/    # install on the Mac and on the iPhone, draw the app icon

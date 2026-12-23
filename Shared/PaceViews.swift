@@ -3,7 +3,50 @@ import SwiftUI
 
 extension Color {
     static let pace = Color(red: 0.33, green: 0.73, blue: 0.75)
-    static let paceBackground = Color(red: 0.08, green: 0.11, blue: 0.17)
+    /// The unlit part of a ring or a bar.
+    static let paceTrack = Color.gray.opacity(0.28)
+}
+
+/// A color with a light and a dark value, chosen by the view's appearance.
+struct PaceTone: ShapeStyle {
+    let light: Color
+    let dark: Color
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.colorScheme == .dark ? dark : light
+    }
+}
+
+extension ShapeStyle where Self == PaceTone {
+    static var paceBackground: PaceTone {
+        .init(light: Color(red: 0.941, green: 0.941, blue: 0.953), dark: Color(red: 0.078, green: 0.078, blue: 0.086))
+    }
+    /// A card over the background, and its edge.
+    static var pacePanel: PaceTone { .init(light: .white, dark: Color(red: 0.118, green: 0.118, blue: 0.129).opacity(0.85)) }
+    static var paceHairline: PaceTone { .init(light: .black.opacity(0.08), dark: .white.opacity(0.08)) }
+}
+
+extension View {
+    func card(fillsHeight: Bool = false) -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .leading)
+            .background(.pacePanel, in: .rect(cornerRadius: 14, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.paceHairline) }
+    }
+}
+
+/// The deadline's state is the only color: it lights one corner.
+struct StateLight: View {
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geometry in
+            RadialGradient(
+                colors: [tint.opacity(0.34), .clear], center: .topLeading,
+                startRadius: 0, endRadius: max(geometry.size.height, 150) * 0.95)
+        }
+    }
 }
 
 extension MilestoneStatus {
@@ -43,7 +86,7 @@ struct DaysRing: View {
         GeometryReader { geometry in
             let diameter = min(geometry.size.width, geometry.size.height)
             ZStack {
-                Circle().stroke(status.tint.opacity(0.2), lineWidth: 7)
+                Circle().stroke(Color.paceTrack, lineWidth: 7)
                 Circle()
                     .trim(from: 0, to: status.progress ?? 0)
                     .stroke(status.tint, style: StrokeStyle(lineWidth: 7, lineCap: .round))
@@ -51,8 +94,8 @@ struct DaysRing: View {
                 // Sized from the ring, so the text never touches it.
                 VStack(spacing: -diameter * 0.03) {
                     Text(status.countText)
-                        .font(.system(size: diameter * 0.36, weight: .bold, design: .rounded))
-                        .foregroundStyle(status.tint)
+                        .font(.system(size: diameter * 0.36, weight: .semibold))
+                        .monospacedDigit()
                         .minimumScaleFactor(0.5)
                     if let caption = status.caption {
                         Text(caption)

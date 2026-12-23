@@ -14,16 +14,10 @@ struct IntraSection: View {
     @State private var message: String?
 
     var body: some View {
-        Section {
-            if loggedIn, !state.needsLogin { dataRows } else { loginRows }
+        CardSection("Intra") {
+            if loggedIn, !state.needsLogin { dataCards } else { loginCard }
             if let text = message ?? state.message {
-                Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-            }
-        } header: {
-            Text("Intra")
-        } footer: {
-            if !loggedIn || state.needsLogin {
-                Text("The UID and the secret are on the page of your application on the intra. They are kept only in the Keychain of this device.")
+                Label(text, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange)
             }
         }
         .task(id: scenePhase) {
@@ -31,35 +25,34 @@ struct IntraSection: View {
         }
     }
 
-    @ViewBuilder private var dataRows: some View {
-        if let snapshot = state.snapshot {
-            LabeledContent("Account", value: snapshot.login ?? "–")
-            LabeledContent("Level", value: snapshot.levelText)
-            LabeledContent("Project", value: snapshot.projects.isEmpty ? String(localized: "None") : snapshot.projects.map(\.name).joined(separator: ", "))
-            LabeledContent("Evaluation points", value: snapshot.correctionPoints.map(String.init) ?? "–")
-            LabeledContent("Scheduled evaluations", value: snapshot.evaluations.map { String($0.count) } ?? String(localized: "Unavailable"))
-            LabeledContent("Upcoming events", value: snapshot.events.map { String($0.count) } ?? String(localized: "Unavailable"))
-            DisclosureGroup("API dates") {
-                LabeledContent("begin_at", value: snapshot.cursusBeginAt?.agendaText ?? "–")
-                LabeledContent("blackholed_at", value: snapshot.blackholedAt.map(Campus.format.dateAndTime) ?? "–")
+    @ViewBuilder private var dataCards: some View {
+        if let snapshot = state.snapshot { IntraCards(snapshot: snapshot, now: .now) }
+        HStack {
+            Button(busy ? "Updating…" : "Update now") { Task { await refresh() } }
+                .buttonStyle(PillButtonStyle(isPrimary: true))
+                .disabled(busy)
+            Button("Log out", role: .destructive) {
+                IntraSync.logOut()
+                state = IntraState()
+                loggedIn = false
+                message = nil
+                WidgetCenter.shared.reloadAllTimelines()
             }
-            LabeledContent("Updated", value: snapshot.fetchedAt.agendaText)
-        }
-        Button(busy ? "Updating…" : "Update now") { Task { await refresh() } }.disabled(busy)
-        Button("Log out", role: .destructive) {
-            IntraSync.logOut()
-            state = IntraState()
-            loggedIn = false
-            message = nil
-            WidgetCenter.shared.reloadAllTimelines()
+            .buttonStyle(PillButtonStyle())
         }
     }
 
-    @ViewBuilder private var loginRows: some View {
-        TextField("UID", text: $uid).autocorrectionDisabled()
-        SecureField("Secret", text: $secret)
-        Button(busy ? "Logging in…" : "Log in to the intra") { Task { await logIn() } }
-            .disabled(busy || uid.isEmpty || secret.isEmpty)
+    private var loginCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField("UID", text: $uid).autocorrectionDisabled()
+            SecureField("Secret", text: $secret)
+            Button(busy ? "Logging in…" : "Log in to the intra") { Task { await logIn() } }
+                .buttonStyle(PillButtonStyle(isPrimary: true))
+                .disabled(busy || uid.isEmpty || secret.isEmpty)
+            CardNote("The UID and the secret are on the page of your application on the intra. They are kept only in the Keychain of this device.")
+        }
+        .textFieldStyle(.roundedBorder)
+        .settingsCard()
     }
 
     private func logIn() async {
@@ -99,5 +92,42 @@ struct IntraSection: View {
         guard new != state else { return }
         state = new
         WidgetCenter.shared.reloadAllTimelines()
+    }
+}
+
+/// The same cards as the large widget, with room for more.
+struct IntraCards: View {
+    let snapshot: IntraSnapshot
+    let now: Date
+
+    var body: some View {
+        HStack(spacing: 10) {
+            WeekCard(snapshot: snapshot, now: now)
+            VStack(alignment: .leading, spacing: 6) {
+                Figure(label: String(localized: "Level"), value: snapshot.levelText)
+                Figure(label: String(localized: "Ev. points"), value: snapshot.correctionPoints.map(String.init) ?? "–")
+            }
+            .card(fillsHeight: true)
+            .frame(width: 110)
+        }
+        .frame(minHeight: 92)
+        .fixedSize(horizontal: false, vertical: true)
+        IntraLists(snapshot: snapshot, now: now, upcoming: 6, finished: 5, font: .callout)
+        VStack(spacing: 8) {
+            SettingRow("Account") { Text(snapshot.login ?? "–") }
+            SettingRow("Project") {
+                Text(snapshot.projects.isEmpty ? String(localized: "None") : snapshot.projects.map(\.name).joined(separator: ", "))
+            }
+            SettingRow("Updated") { Text(snapshot.fetchedAt.agendaText) }
+            DisclosureGroup("API dates") {
+                VStack(spacing: 8) {
+                    SettingRow("begin_at") { Text(snapshot.cursusBeginAt?.agendaText ?? "–") }
+                    SettingRow("blackholed_at") { Text(snapshot.blackholedAt.map(Campus.format.dateAndTime) ?? "–") }
+                }
+                .padding(.top, 8)
+            }
+        }
+        .monospacedDigit()
+        .settingsCard()
     }
 }
