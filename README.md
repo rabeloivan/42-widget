@@ -1,12 +1,13 @@
 # 42 Pace
 
-An app and widget for iPhone and Mac that shows 42 students how many days are left until their milestone deadline, without
-opening the intra:
+An app and widget for iPhone and Mac that shows 42 students their milestone deadline, hours on campus, evaluations, events
+and marks, without opening the intra:
 
-- **[Three widget sizes](#widget-sizes):** from just the deadline to your hours on campus, what is next and your
-  last projects.
-- **[The deadline of your pace](#the-deadline):** computed on your device, with your extra days included.
-- **Live intra data:** level, current project, evaluation points, hours on campus and marks.
+- **[Your milestone deadline](#the-deadline):** the days left in your pace, with your extra days included, in a
+  [color](#widget-colors) that warns you a week before.
+- **Your intra at a glance:** hours on campus, next evaluations and events, last marks, level, current project and evaluation
+  points.
+- **[Three widget sizes](#widget-sizes):** from just the deadline to all of the above.
 - **Works offline:** the countdown keeps moving for a week without a connection.
 - **Your data stays with you:** the app talks only to the intra, with your own API application.
 
