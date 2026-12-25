@@ -192,9 +192,9 @@ scripts/install-mac.sh
 scripts/install-iphone.sh
 ```
 
-The first replaces `/Applications/Widget42.app`; quit the app before. The second needs a paired and unlocked iPhone: if you
-have more than one, add its name or UDID. Both print the date the signature expires, and build in the folder that Xcode uses;
-set `DERIVED_DATA` to use another one.
+The first replaces `/Applications/42 Widget.app`; quit the app before. The second needs a paired and unlocked iPhone: if you
+have more than one, add its name or UDID. Both register the device with your Apple team if needed, print the date the
+signature expires, and build in the folder that Xcode uses; set `DERIVED_DATA` to use another one.
 
 </details>
 
