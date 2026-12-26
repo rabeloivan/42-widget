@@ -124,6 +124,18 @@ private func client(_ server: FakeServer, _ store: MemoryStore) -> IntraClient {
     }
 }
 
+@Test func loggingOutDuringARenewalKeepsTheNewTokenOut() async {
+    let srv = server(), store = MemoryStore(token: expired)
+    let client = IntraClient(store: store, transport: { request in
+        let reply = await srv.handle(request)
+        store.credentials = nil
+        store.token = nil
+        return reply
+    }, now: { now }, spacing: .zero)
+    await #expect(throws: IntraError.notLoggedIn) { try await client.fetchSnapshot() }
+    #expect(store.token == nil)
+}
+
 @Test func loginChecksStateAndSavesToken() async throws {
     let srv = server(), store = MemoryStore(token: nil), c = client(srv, store)
     let url = try c.authorizeURL(state: "abc")

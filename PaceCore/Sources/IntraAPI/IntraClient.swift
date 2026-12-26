@@ -133,6 +133,8 @@ public struct IntraClient: Sendable {
         let token = Token(
             accessToken: body.accessToken, refreshToken: body.refreshToken,
             expiresAt: now().addingTimeInterval(body.expiresIn))
+        // Logged out during the request: do not bring the session back.
+        guard store.loadCredentials() == credentials else { throw IntraError.notLoggedIn }
         try store.save(token)
         return token
     }
