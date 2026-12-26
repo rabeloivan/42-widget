@@ -46,6 +46,22 @@ milestones.
 </details>
 
 <details>
+<summary><b>The iPhone says "Untrusted Developer".</b></summary>
+
+On the iPhone, open **Settings > General > VPN & Device Management**, choose your Apple account under **Developer App** and
+trust it. The iPhone needs an internet connection. It may ask again after a new install.
+
+</details>
+
+<details>
+<summary><b>Where is the app on my Mac?</b></summary>
+
+**Run** leaves it in the build folder of Xcode, which can be deleted at any time. To have it in `/Applications`, as
+`42 Widget.app`, quit it and run `scripts/install-mac.sh`.
+
+</details>
+
+<details>
 <summary><b>It stopped opening after a week.</b></summary>
 
 With a free Apple account, the signature expires after 7 days. [Install it again](#update-and-uninstall): your settings stay.
@@ -180,7 +196,8 @@ reference.
 To update, or to renew the signature, run `git pull` and press **Run** in Xcode again. With a free account, do it after the
 signature expires: before that, Xcode may keep the old one.
 
-To uninstall, press **Log out** in the app, so the login leaves the Keychain, and delete the app.
+To uninstall, press **Log out** in the app, so the login leaves the Keychain, and delete the app. On the Mac, it is in
+`/Applications` if you used the script below; if you only pressed **Run**, choose **Product > Clean Build Folder** in Xcode.
 
 <details>
 <summary><b>Can I install it without opening Xcode?</b></summary>
@@ -192,9 +209,10 @@ scripts/install-mac.sh
 scripts/install-iphone.sh
 ```
 
-The first replaces `/Applications/42 Widget.app`; quit the app before. The second needs a paired and unlocked iPhone: if you
-have more than one, add its name or UDID. Both register the device with your Apple team if needed, print the date the
-signature expires, and build in the folder that Xcode uses; set `DERIVED_DATA` to use another one.
+The first replaces `/Applications/42 Widget.app`; quit the app before. The second needs `jq`, which recent versions
+of macOS include, and a paired and unlocked iPhone: if you have more than one, add its name or UDID. Both register the device
+with your Apple team if needed, print the date the signature expires, and build in the folder that Xcode uses; set
+`DERIVED_DATA` to use another one.
 
 </details>
 
