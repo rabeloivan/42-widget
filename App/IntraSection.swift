@@ -8,6 +8,7 @@ struct IntraSection: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var state = IntraSync.saved
     @State private var loggedIn = KeychainStore().loadToken() != nil
+    @State private var hasCredentials = KeychainStore().loadCredentials() != nil
     @State private var uid = ""
     @State private var secret = ""
     @State private var busy = false
@@ -31,24 +32,33 @@ struct IntraSection: View {
             Button(busy ? "Updating…" : "Update now") { Task { await refresh() } }
                 .buttonStyle(PillButtonStyle(isPrimary: true))
                 .disabled(busy)
-            Button("Log out", role: .destructive) {
-                IntraSync.logOut()
-                state = IntraState()
-                loggedIn = false
-                message = nil
-                WidgetCenter.shared.reloadAllTimelines()
-            }
-            .buttonStyle(PillButtonStyle())
+            logOutButton
         }
+    }
+
+    private var logOutButton: some View {
+        Button("Log out", role: .destructive) {
+            IntraSync.logOut()
+            state = IntraState()
+            loggedIn = false
+            hasCredentials = false
+            message = nil
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        .buttonStyle(PillButtonStyle())
     }
 
     private var loginCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("UID", text: $uid).autocorrectionDisabled()
             SecureField("Secret", text: $secret)
-            Button(busy ? "Logging in…" : "Log in to the intra") { Task { await logIn() } }
-                .buttonStyle(PillButtonStyle(isPrimary: true))
-                .disabled(busy || uid.isEmpty || secret.isEmpty)
+            HStack {
+                Button(busy ? "Logging in…" : "Log in to the intra") { Task { await logIn() } }
+                    .buttonStyle(PillButtonStyle(isPrimary: true))
+                    .disabled(busy || uid.isEmpty || secret.isEmpty)
+                // An expired session or a canceled login leaves the UID and the secret in the Keychain.
+                if hasCredentials { logOutButton.disabled(busy) }
+            }
             CardNote("The UID and the secret are on the page of your application on the intra. They are kept only in the Keychain of this device.")
         }
         .textFieldStyle(.roundedBorder)
@@ -64,6 +74,7 @@ struct IntraSection: View {
             try store.save(Credentials(
                 uid: uid.trimmingCharacters(in: .whitespacesAndNewlines),
                 secret: secret.trimmingCharacters(in: .whitespacesAndNewlines)))
+            hasCredentials = true
             let client = IntraClient(store: store)
             let oauthState = UUID().uuidString
             let callback = try await webAuthenticationSession.authenticate(
