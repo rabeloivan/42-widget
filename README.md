@@ -224,13 +224,19 @@ Widget/     # small, medium and large widgets
 Shared/     # code used by both: shared files, Keychain, refresh, cards
 PaceCore/   # Swift package: deadline calculation (PaceCore) and API v2 client (IntraAPI)
 Config/     # Info.plist, entitlements and signing values
-scripts/    # install on the Mac and on the iPhone, draw the app icon
+scripts/    # check everything, install on the Mac and on the iPhone, draw the app icon
 ```
 
 Run the tests of the package:
 
 ```bash
 (cd PaceCore && swift test)
+```
+
+Check everything, with the tests and an unsigned build for each system. It needs no Apple account:
+
+```bash
+scripts/check.sh
 ```
 
 The [42 API v2](https://api.intra.42.fr/apidoc) allows 2 requests per second and 1200 per hour.
