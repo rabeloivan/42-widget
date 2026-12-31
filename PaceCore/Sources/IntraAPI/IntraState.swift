@@ -18,30 +18,3 @@ public struct IntraState: Codable, Equatable, Sendable {
     /// `nil` if the last attempt worked.
     public var message: String? { failure?.errorDescription ?? error }
 }
-
-/// Saved as a short text, such as "offline" or "http 503".
-extension IntraError: Codable {
-    private static let plain: [String: IntraError] = [
-        "notLoggedIn": .notLoggedIn, "invalidClient": .invalidClient, "sessionExpired": .sessionExpired,
-        "badCallback": .badCallback, "rateLimited": .rateLimited, "offline": .offline, "unexpected": .unexpected,
-    ]
-
-    /// An unknown code must not make the whole file unreadable.
-    public init(from decoder: Decoder) throws {
-        let code = try decoder.singleValueContainer().decode(String.self)
-        if code.hasPrefix("http "), let status = Int(code.dropFirst(5)) {
-            self = .http(status)
-        } else {
-            self = Self.plain[code] ?? .unexpected
-        }
-    }
-
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.singleValueContainer()
-        if case .http(let status) = self {
-            try container.encode("http \(status)")
-        } else {
-            try container.encode(Self.plain.first { $0.value == self }?.key ?? "unexpected")
-        }
-    }
-}

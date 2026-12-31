@@ -22,35 +22,6 @@ public protocol SecretStore: Sendable {
     func save(_ token: Token) throws
 }
 
-public enum IntraError: LocalizedError, Equatable, Sendable {
-    case notLoggedIn, invalidClient, sessionExpired, badCallback, rateLimited, offline, unexpected, http(Int)
-
-    /// Any error of a refresh, reduced to one that can be saved and translated later.
-    public init(_ error: any Error) {
-        self = error as? IntraError ?? (error is URLError ? .offline : .unexpected)
-    }
-
-    static let resources = Bundle.module
-
-    public var errorDescription: String? { message(in: Self.resources) }
-
-    func message(in bundle: Bundle) -> String {
-        switch self {
-        case .notLoggedIn: String(localized: "error.notLoggedIn", bundle: bundle)
-        case .invalidClient: String(localized: "error.invalidClient", bundle: bundle)
-        case .sessionExpired: String(localized: "error.sessionExpired", bundle: bundle)
-        case .badCallback: String(localized: "error.badCallback", bundle: bundle)
-        case .rateLimited: String(localized: "error.rateLimited", bundle: bundle)
-        case .offline: String(localized: "error.offline", bundle: bundle)
-        case .unexpected: String(localized: "error.unexpected", bundle: bundle)
-        case .http(let code): String(localized: "error.http \(code)", bundle: bundle)
-        }
-    }
-
-    /// Needs an action in the app; retrying will not help.
-    public var needsUser: Bool { [.notLoggedIn, .invalidClient, .sessionExpired].contains(self) }
-}
-
 public struct IntraClient: Sendable {
     public typealias Transport = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
 
