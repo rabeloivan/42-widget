@@ -11,14 +11,15 @@ public enum Pace: Int, CaseIterable, Codable, Sendable {
 
     /// Cumulative days from kickoff to the end of the milestone ("Paced System" table).
     public func days(until milestone: Milestone) -> Int {
-        let table = switch self {
-        case .months8: [8, 32, 54, 90, 141, 212, 244]
-        case .months12: [13, 48, 81, 134, 211, 318, 365]
-        case .months15: [18, 60, 101, 168, 264, 398, 457]
-        case .months18: [24, 72, 121, 201, 316, 478, 548]
-        case .months22: [30, 88, 148, 246, 387, 584, 670]
-        case .months24: [45, 118, 178, 306, 447, 644, 730]
-        }
+        let table =
+            switch self {
+            case .months8: [8, 32, 54, 90, 141, 212, 244]
+            case .months12: [13, 48, 81, 134, 211, 318, 365]
+            case .months15: [18, 60, 101, 168, 264, 398, 457]
+            case .months18: [24, 72, 121, 201, 316, 478, 548]
+            case .months22: [30, 88, 148, 246, 387, 584, 670]
+            case .months24: [45, 118, 178, 306, 447, 644, 730]
+            }
         return table[milestone.rawValue]
     }
 }

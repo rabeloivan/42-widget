@@ -165,7 +165,8 @@ struct MeResponse: Decodable {
     var finishedProjects: [IntraSnapshot.FinishedProject] {
         let finished = projectsUsers.compactMap { item -> IntraSnapshot.FinishedProject? in
             guard item.status == "finished", item.isCommonCore,
-                  let markedAt = item.markedAt, let passed = item.validated else { return nil }
+                let markedAt = item.markedAt, let passed = item.validated
+            else { return nil }
             return .init(id: item.project.id, name: item.project.name, mark: item.finalMark, passed: passed, markedAt: markedAt)
         }
         return Array(finished.sorted { $0.markedAt > $1.markedAt }.prefix(5))

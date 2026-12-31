@@ -80,10 +80,11 @@ struct IntraLists: View {
                 Rectangle().fill(.paceHairline).frame(height: 1).padding(.vertical, 1)
                 Text("Finished").font(.caption2).fontWeight(.medium).foregroundStyle(.secondary)
                 ForEach(projects.prefix(finished)) { project in
-                    ListRow(row: .init(
-                        id: "p\(project.id)", icon: project.passed ? "checkmark" : "xmark", title: project.name,
-                        value: project.mark.map(String.init) ?? "–", isLit: project.passed,
-                        spokenState: project.passed ? String(localized: "passed") : String(localized: "failed")), font: font)
+                    ListRow(
+                        row: .init(
+                            id: "p\(project.id)", icon: project.passed ? "checkmark" : "xmark", title: project.name,
+                            value: project.mark.map(String.init) ?? "–", isLit: project.passed,
+                            spokenState: project.passed ? String(localized: "passed") : String(localized: "failed")), font: font)
                 }
             }
         }
@@ -132,17 +133,25 @@ extension IntraSnapshot {
 
     /// Evaluations and events in one list, by date.
     func upcoming(after date: Date) -> [ListRow.Row] {
-        let rows = (evaluations ?? []).map { item in
-            (item.beginAt, ListRow.Row(
-                id: "v\(item.id)", icon: item.isEvaluator ? "checklist" : "person.fill.questionmark",
-                title: item.title, value: item.beginAt.agendaText, isLit: true))
-        } + (events ?? []).map { item in
-            let registered = item.isRegistered == true
-            return (item.beginAt, ListRow.Row(
-                id: "e\(item.id)", icon: registered ? "calendar.badge.checkmark" : "calendar",
-                title: item.name, value: item.beginAt.agendaText, isLit: registered,
-                spokenState: registered ? String(localized: "registered") : nil))
-        }
+        let rows =
+            (evaluations ?? []).map { item in
+                (
+                    item.beginAt,
+                    ListRow.Row(
+                        id: "v\(item.id)", icon: item.isEvaluator ? "checklist" : "person.fill.questionmark",
+                        title: item.title, value: item.beginAt.agendaText, isLit: true)
+                )
+            }
+            + (events ?? []).map { item in
+                let registered = item.isRegistered == true
+                return (
+                    item.beginAt,
+                    ListRow.Row(
+                        id: "e\(item.id)", icon: registered ? "calendar.badge.checkmark" : "calendar",
+                        title: item.name, value: item.beginAt.agendaText, isLit: registered,
+                        spokenState: registered ? String(localized: "registered") : nil)
+                )
+            }
         return rows.filter { $0.0 > date }.sorted { $0.0 < $1.0 }.map(\.1)
     }
 }

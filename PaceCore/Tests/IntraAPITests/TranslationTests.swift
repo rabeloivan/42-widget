@@ -8,7 +8,8 @@ private let allErrors: [IntraError] = [
 
 private func bundle(_ language: String) throws -> Bundle {
     // The build may write the folder name in lower case.
-    let path = IntraError.resources.path(forResource: language, ofType: "lproj")
+    let path =
+        IntraError.resources.path(forResource: language, ofType: "lproj")
         ?? IntraError.resources.path(forResource: language.lowercased(), ofType: "lproj")
     let folder = try #require(path)
     return try #require(Bundle(path: folder))
@@ -39,10 +40,10 @@ private func bundle(_ language: String) throws -> Bundle {
 
 @Test func filesFromOlderVersionsStillLoad() throws {
     let old = #"""
-    {"snapshot":{"fetchedAt":800000000,"level":2.42,"projects":[],
-      "evaluations":[{"id":1,"beginAt":800007200,"project":"Projeto","isEvaluator":true}],"events":[]},
-     "error":"A sessão expirou. Inicia sessão outra vez.","needsLogin":true}
-    """#
+        {"snapshot":{"fetchedAt":800000000,"level":2.42,"projects":[],
+          "evaluations":[{"id":1,"beginAt":800007200,"project":"Projeto","isEvaluator":true}],"events":[]},
+         "error":"A sessão expirou. Inicia sessão outra vez.","needsLogin":true}
+        """#
     let state = try JSONDecoder().decode(IntraState.self, from: Data(old.utf8))
     #expect(state.snapshot?.level == 2.42)
     #expect(state.snapshot?.evaluations?.first?.project == "Projeto")

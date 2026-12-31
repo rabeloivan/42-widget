@@ -4,8 +4,10 @@ import WidgetKit
 
 struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var settings = PaceStore.load() ?? PaceSettings(
-        plan: PacePlan(kickoff: Campus.today, pace: .months24), milestone: .m0, milestoneStartedOn: nil)
+    @State private var settings =
+        PaceStore.load()
+        ?? PaceSettings(
+            plan: PacePlan(kickoff: Campus.today, pace: .months24), milestone: .m0, milestoneStartedOn: nil)
     @State private var today = Campus.today
     @State private var intraDeadline = Date.now
     @State private var addingDays = false
@@ -88,11 +90,13 @@ struct SettingsView: View {
 
     private func missedPaceNotice(_ missed: Pace) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("The deadline of pace \(missed.rawValue) passed, so this is now pace \(current.plan.pace.rawValue). Check it on the intra.",
-                  systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundStyle(.orange)
-                .fixedSize(horizontal: false, vertical: true)
+            Label(
+                "The deadline of pace \(missed.rawValue) passed, so this is now pace \(current.plan.pace.rawValue). Check it on the intra.",
+                systemImage: "exclamationmark.triangle"
+            )
+            .font(.callout)
+            .foregroundStyle(.orange)
+            .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("OK") {
                     var new = current
@@ -121,10 +125,16 @@ struct SettingsView: View {
                     DatePicker("Kickoff (KO)", selection: dayBinding($settings.plan.kickoff), displayedComponents: .date)
                 }
                 SettingRow("Pace") {
-                    Picker("Pace", selection: Binding(
-                        get: { settings.plan.pace },
-                        set: { settings.plan.pace = $0; settings.missedPace = nil }
-                    )) {
+                    Picker(
+                        "Pace",
+                        selection: Binding(
+                            get: { settings.plan.pace },
+                            set: {
+                                settings.plan.pace = $0
+                                settings.missedPace = nil
+                            }
+                        )
+                    ) {
                         ForEach(Pace.allCases, id: \.self) { Text("\($0.rawValue) months").tag($0) }
                     }
                     .fixedSize()
@@ -140,19 +150,25 @@ struct SettingsView: View {
                     }
                 }
                 SettingRow("I know when the milestone started") {
-                    Toggle("I know when the milestone started", isOn: Binding(
-                        get: { settings.milestoneStartedOn != nil },
-                        set: { settings.milestoneStartedOn = $0 ? today : nil }
-                    ))
+                    Toggle(
+                        "I know when the milestone started",
+                        isOn: Binding(
+                            get: { settings.milestoneStartedOn != nil },
+                            set: { settings.milestoneStartedOn = $0 ? today : nil }
+                        )
+                    )
                     .toggleStyle(.switch)
                     // White on white with the tint of the window.
                     .tint(.gray)
                 }
                 if let start = settings.milestoneStartedOn {
                     SettingRow("Milestone start") {
-                        DatePicker("Milestone start", selection: dayBinding(Binding(
-                            get: { start }, set: { settings.milestoneStartedOn = $0 }
-                        )), displayedComponents: .date)
+                        DatePicker(
+                            "Milestone start",
+                            selection: dayBinding(
+                                Binding(
+                                    get: { start }, set: { settings.milestoneStartedOn = $0 }
+                                )), displayedComponents: .date)
                     }
                 }
             }
@@ -174,9 +190,13 @@ struct SettingsView: View {
                 .buttonStyle(PillButtonStyle())
                 let days = settings.plan.calibrationDays
                 if abs(days) == 1 {
-                    CardNote("Current calibration: \(Campus.format.signed(days)) day. Use the date the intra shows for the current milestone.")
+                    CardNote(
+                        "Current calibration: \(Campus.format.signed(days)) day. Use the date the intra shows for the current milestone."
+                    )
                 } else {
-                    CardNote("Current calibration: \(Campus.format.signed(days)) days. Use the date the intra shows for the current milestone.")
+                    CardNote(
+                        "Current calibration: \(Campus.format.signed(days)) days. Use the date the intra shows for the current milestone."
+                    )
                 }
             }
             .settingsCard()
@@ -238,8 +258,9 @@ private struct AddDaysView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        onAdd(DayAdjustment(
-                            days: days, reason: reason, grantedOn: Day(date, in: Campus.timeZone), note: note))
+                        onAdd(
+                            DayAdjustment(
+                                days: days, reason: reason, grantedOn: Day(date, in: Campus.timeZone), note: note))
                         dismiss()
                     }
                 }
@@ -248,7 +269,7 @@ private struct AddDaysView: View {
         // A sheet does not get these from the view that opens it.
         .campusEnvironment()
         #if os(macOS)
-        .frame(width: 380, height: 300)
+            .frame(width: 380, height: 300)
         #endif
     }
 }

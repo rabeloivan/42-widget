@@ -43,12 +43,13 @@ enum SharedFile: String {
     /// the signature itself. The system would refuse a "group." one.
     private static let appGroup: String = {
         #if os(macOS)
-        let key = "com.apple.security.application-groups" as CFString
-        if let task = SecTaskCreateFromSelf(nil),
-           let groups = SecTaskCopyValueForEntitlement(task, key, nil) as? [String],
-           let group = groups.first {
-            return group
-        }
+            let key = "com.apple.security.application-groups" as CFString
+            if let task = SecTaskCreateFromSelf(nil),
+                let groups = SecTaskCopyValueForEntitlement(task, key, nil) as? [String],
+                let group = groups.first
+            {
+                return group
+            }
         #endif
         return "group.\(appIdentifier)"
     }()

@@ -37,36 +37,41 @@ private let expired = Token(accessToken: "old", refreshToken: "r1", expiresAt: n
 private let newToken = #"{"access_token":"new","refresh_token":"r2","expires_in":7200}"#
 
 private let me = #"""
-{"id":7,"login":"x","correction_point":15,"wallet":10,
- "campus":[{"id":1},{"id":38}],
- "campus_users":[{"campus_id":1,"is_primary":false},{"campus_id":38,"is_primary":true}],
- "cursus_users":[{"level":8.4,"cursus_id":9,"begin_at":"2026-07-06T08:00:00.000Z","blackholed_at":null},
-                 {"level":3.2,"cursus_id":21,"begin_at":"2026-10-05T09:00:00.000Z","blackholed_at":"2027-01-04T09:00:00Z"}],
- "projects_users":[
-   {"status":"finished","cursus_ids":[21],"final_mark":125,"validated?":true,"marked_at":"2026-11-02T10:00:00.000Z","project":{"id":1,"name":"Libft","slug":"libft"}},
-   {"status":"finished","cursus_ids":[21],"final_mark":0,"validated?":false,"marked_at":"2026-12-01T10:00:00.000Z","project":{"id":5,"name":"Project C","slug":"project-c"}},
-   {"status":"finished","cursus_ids":[9],"final_mark":100,"validated?":true,"marked_at":"2026-08-01T10:00:00.000Z","project":{"id":6,"name":"C 00","slug":"c-00"}},
-   {"status":"in_progress","cursus_ids":[21],"project":{"id":2,"name":"Project A","slug":"project-a"}},
-   {"status":"waiting_for_correction","cursus_ids":[21],"project":{"id":3,"name":"Project B","slug":"project-b"}},
-   {"status":"in_progress","cursus_ids":[9],"project":{"id":4,"name":"C Piscine","slug":"c"}}]}
-"""#
+    {"id":7,"login":"x","correction_point":15,"wallet":10,
+     "campus":[{"id":1},{"id":38}],
+     "campus_users":[{"campus_id":1,"is_primary":false},{"campus_id":38,"is_primary":true}],
+     "cursus_users":[{"level":8.4,"cursus_id":9,"begin_at":"2026-07-06T08:00:00.000Z","blackholed_at":null},
+                     {"level":3.2,"cursus_id":21,"begin_at":"2026-10-05T09:00:00.000Z","blackholed_at":"2027-01-04T09:00:00Z"}],
+     "projects_users":[
+       {"status":"finished","cursus_ids":[21],"final_mark":125,"validated?":true,"marked_at":"2026-11-02T10:00:00.000Z","project":{"id":1,"name":"Libft","slug":"libft"}},
+       {"status":"finished","cursus_ids":[21],"final_mark":0,"validated?":false,"marked_at":"2026-12-01T10:00:00.000Z","project":{"id":5,"name":"Project C","slug":"project-c"}},
+       {"status":"finished","cursus_ids":[9],"final_mark":100,"validated?":true,"marked_at":"2026-08-01T10:00:00.000Z","project":{"id":6,"name":"C 00","slug":"c-00"}},
+       {"status":"in_progress","cursus_ids":[21],"project":{"id":2,"name":"Project A","slug":"project-a"}},
+       {"status":"waiting_for_correction","cursus_ids":[21],"project":{"id":3,"name":"Project B","slug":"project-b"}},
+       {"status":"in_progress","cursus_ids":[9],"project":{"id":4,"name":"C Piscine","slug":"c"}}]}
+    """#
 private let evaluations = #"""
-[{"id":2,"begin_at":"2026-12-20T15:00:00.000Z","corrector":{"id":7,"login":"x"},"correcteds":"invisible","team":{"project_id":99,"project_gitlab_path":"pedago_world/42-cursus/get_next_line"}},
- {"id":1,"begin_at":"2026-12-19T10:00:00.000Z","corrector":"invisible","correcteds":[{"id":7,"login":"x"}],"team":{"project_id":3,"project_gitlab_path":null}}]
-"""#
+    [{"id":2,"begin_at":"2026-12-20T15:00:00.000Z","corrector":{"id":7,"login":"x"},"correcteds":"invisible","team":{"project_id":99,"project_gitlab_path":"pedago_world/42-cursus/get_next_line"}},
+     {"id":1,"begin_at":"2026-12-19T10:00:00.000Z","corrector":"invisible","correcteds":[{"id":7,"login":"x"}],"team":{"project_id":3,"project_gitlab_path":null}}]
+    """#
 private let events = #"[{"id":5,"name":"Talk","begin_at":"2026-12-21T18:00:00.000Z","end_at":null,"location":null}]"#
 private let registered = #"""
-[{"id":5,"name":"Talk","begin_at":"2026-12-21T18:00:00.000Z","location":null},
- {"id":9,"name":"Far workshop","begin_at":"2027-02-01T18:00:00.000Z","location":null}]
-"""#
-private let campusDays = #"{"2026-12-14":"01:30:00.5","2026-12-16":"07:00:00","2026-12-13":"02:00:00","2026-09-01":"09:00:00","2026-12-15":"?"}"#
+    [{"id":5,"name":"Talk","begin_at":"2026-12-21T18:00:00.000Z","location":null},
+     {"id":9,"name":"Far workshop","begin_at":"2027-02-01T18:00:00.000Z","location":null}]
+    """#
+private let campusDays =
+    #"{"2026-12-14":"01:30:00.5","2026-12-16":"07:00:00","2026-12-13":"02:00:00","2026-09-01":"09:00:00","2026-12-15":"?"}"#
 
-private func server(me meReplies: [(Int, String)] = [(200, me)], token: [(Int, String)] = [(200, newToken)],
-                    evals: [(Int, String)] = [(200, evaluations)],
-                    mine: [(Int, String)] = [(200, registered)], days: [(Int, String)] = [(200, campusDays)]) -> FakeServer {
-    FakeServer(["/oauth/token": token, "/v2/me": meReplies, "/v2/me/scale_teams": evals,
-                "/v2/users/7/events": mine, "/v2/users/7/locations_stats": days,
-                "/v2/campus/38/cursus/21/events": [(200, events)]])
+private func server(
+    me meReplies: [(Int, String)] = [(200, me)], token: [(Int, String)] = [(200, newToken)],
+    evals: [(Int, String)] = [(200, evaluations)],
+    mine: [(Int, String)] = [(200, registered)], days: [(Int, String)] = [(200, campusDays)]
+) -> FakeServer {
+    FakeServer([
+        "/oauth/token": token, "/v2/me": meReplies, "/v2/me/scale_teams": evals,
+        "/v2/users/7/events": mine, "/v2/users/7/locations_stats": days,
+        "/v2/campus/38/cursus/21/events": [(200, events)],
+    ])
 }
 private func client(_ server: FakeServer, _ store: MemoryStore) -> IntraClient {
     IntraClient(store: store, transport: { await server.handle($0) }, now: { now }, spacing: .zero)
@@ -126,12 +131,14 @@ private func client(_ server: FakeServer, _ store: MemoryStore) -> IntraClient {
 
 @Test func loggingOutDuringARenewalKeepsTheNewTokenOut() async {
     let srv = server(), store = MemoryStore(token: expired)
-    let client = IntraClient(store: store, transport: { request in
-        let reply = await srv.handle(request)
-        store.credentials = nil
-        store.token = nil
-        return reply
-    }, now: { now }, spacing: .zero)
+    let client = IntraClient(
+        store: store,
+        transport: { request in
+            let reply = await srv.handle(request)
+            store.credentials = nil
+            store.token = nil
+            return reply
+        }, now: { now }, spacing: .zero)
     await #expect(throws: IntraError.notLoggedIn) { try await client.fetchSnapshot() }
     #expect(store.token == nil)
 }

@@ -33,7 +33,7 @@ private let english = PaceFormat(language: .english, timeZone: lisbon)
 }
 
 @Test func timesUse24HoursAndLisbonInBothLanguages() {
-    let summer = Date(timeIntervalSince1970: 1_783_346_400) // 2026-07-06 14:00 UTC, 15:00 in Lisbon
+    let summer = Date(timeIntervalSince1970: 1_783_346_400)  // 2026-07-06 14:00 UTC, 15:00 in Lisbon
     for format in [portuguese, english] {
         #expect(format.agenda(summer) == "06/07, 15:00")
         #expect(format.dateAndTime(summer) == "06/07/2026, 15:00")

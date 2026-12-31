@@ -118,8 +118,10 @@ public struct IntraClient: Sendable {
         var request = URLRequest(url: URL(string: "\(Self.host)/oauth/token")!)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = Data(Self.form(
-            fields + [("client_id", credentials.uid), ("client_secret", credentials.secret)]).utf8)
+        request.httpBody = Data(
+            Self.form(
+                fields + [("client_id", credentials.uid), ("client_secret", credentials.secret)]
+            ).utf8)
 
         let (data, response) = try await transport(request)
         guard response.statusCode == 200 else {
@@ -188,8 +190,9 @@ public struct IntraClient: Sendable {
         let others = (events ?? []).filter { !mine.contains($0.id) }
         return ((registered ?? []) + others)
             .map {
-                .init(id: $0.id, name: $0.name, beginAt: $0.beginAt, location: $0.location,
-                      isRegistered: registered == nil ? nil : mine.contains($0.id))
+                .init(
+                    id: $0.id, name: $0.name, beginAt: $0.beginAt, location: $0.location,
+                    isRegistered: registered == nil ? nil : mine.contains($0.id))
             }
             .sorted { $0.beginAt < $1.beginAt }
     }

@@ -113,7 +113,8 @@ struct DaysRing: View {
         }
         .padding(3.5)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.caption.map { "\(status.countText) \($0)" } 
-            ?? (status.isOverdue ? status.countText : String(localized: "The deadline is today")))
+        .accessibilityLabel(
+            status.caption.map { "\(status.countText) \($0)" }
+                ?? (status.isOverdue ? status.countText : String(localized: "The deadline is today")))
     }
 }

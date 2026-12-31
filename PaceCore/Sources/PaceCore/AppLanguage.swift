@@ -42,8 +42,9 @@ public struct PaceFormat: Sendable {
 
     /// "20/12/2026, 15:00".
     public func dateAndTime(_ date: Date) -> String {
-        date.formatted(self.date.day(.twoDigits).month(.twoDigits).year()
-            .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        date.formatted(
+            self.date.day(.twoDigits).month(.twoDigits).year()
+                .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }
 
     /// "2,42" or "2.42".

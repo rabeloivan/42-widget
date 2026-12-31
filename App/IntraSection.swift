@@ -59,7 +59,9 @@ struct IntraSection: View {
                 // An expired session or a canceled login leaves the UID and the secret in the Keychain.
                 if hasCredentials { logOutButton.disabled(busy) }
             }
-            CardNote("The UID and the secret are on the page of your application on the intra. They are kept only in the Keychain of this device.")
+            CardNote(
+                "The UID and the secret are on the page of your application on the intra. They are kept only in the Keychain of this device."
+            )
         }
         .textFieldStyle(.roundedBorder)
         .settingsCard()
@@ -71,9 +73,10 @@ struct IntraSection: View {
         defer { busy = false }
         do {
             let store = KeychainStore()
-            try store.save(Credentials(
-                uid: uid.trimmingCharacters(in: .whitespacesAndNewlines),
-                secret: secret.trimmingCharacters(in: .whitespacesAndNewlines)))
+            try store.save(
+                Credentials(
+                    uid: uid.trimmingCharacters(in: .whitespacesAndNewlines),
+                    secret: secret.trimmingCharacters(in: .whitespacesAndNewlines)))
             hasCredentials = true
             let client = IntraClient(store: store)
             let oauthState = UUID().uuidString
@@ -127,7 +130,8 @@ struct IntraCards: View {
         VStack(spacing: 8) {
             SettingRow("Account") { Text(snapshot.login ?? "–") }
             SettingRow("Project") {
-                Text(snapshot.projects.isEmpty ? String(localized: "None") : snapshot.projects.map(\.name).joined(separator: ", "))
+                Text(
+                    snapshot.projects.isEmpty ? String(localized: "None") : snapshot.projects.map(\.name).joined(separator: ", "))
             }
             SettingRow("Updated") { Text(snapshot.fetchedAt.agendaText) }
             DisclosureGroup("API dates") {

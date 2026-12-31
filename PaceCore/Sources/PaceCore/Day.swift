@@ -17,7 +17,7 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     public init?(year: Int, month: Int, day: Int) {
         let components = DateComponents(year: year, month: month, day: day)
         guard let date = Self.utc.date(from: components),
-              Self.utc.dateComponents([.year, .month, .day], from: date) == components
+            Self.utc.dateComponents([.year, .month, .day], from: date) == components
         else { return nil }
         ordinal = Int((date.timeIntervalSince1970 / 86_400).rounded(.down))
     }

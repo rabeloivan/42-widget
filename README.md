@@ -233,7 +233,7 @@ Run the tests of the package:
 (cd PaceCore && swift test)
 ```
 
-Check everything, with the tests and an unsigned build for each system. It needs no Apple account:
+Check everything: the format of the code, the tests and an unsigned build for each system. It needs no Apple account:
 
 ```bash
 scripts/check.sh

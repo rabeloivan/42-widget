@@ -28,8 +28,9 @@ let pixels = [
     "BBBBBBBBBBBBBBBBBBBBBB",
 ]
 func color(_ hex: Int) -> CGColor {
-    CGColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
-            blue: CGFloat(hex & 255) / 255, alpha: 1)
+    CGColor(
+        srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
+        blue: CGFloat(hex & 255) / 255, alpha: 1)
 }
 let palette: [Character: CGColor] = [
     "W": color(0xE9F0FA), "B": color(0x9193B8), "T": color(0x1B1D2B), "F": color(0x2B333B), "#": color(0x54BABF),
@@ -55,8 +56,10 @@ func icon(mac: Bool) -> CGImage {
     for (row, line) in pixels.enumerated() {
         for (column, pixel) in line.enumerated() {
             context.setFillColor(palette[pixel]!)
-            context.fill(CGRect(x: frame.minX + edge(column), y: frame.maxY - edge(row + 1),
-                                width: edge(column + 1) - edge(column), height: edge(row + 1) - edge(row)))
+            context.fill(
+                CGRect(
+                    x: frame.minX + edge(column), y: frame.maxY - edge(row + 1),
+                    width: edge(column + 1) - edge(column), height: edge(row + 1) - edge(row)))
         }
     }
     return context.makeImage()!

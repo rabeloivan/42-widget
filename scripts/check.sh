@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Checks everything without signing or installing: script syntax, package tests, and both builds.
+# Checks everything without signing or installing: script syntax, Swift format, package tests, and both builds.
 set -euo pipefail
 cd "${0:A:h}/.."
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -14,6 +14,9 @@ for script in scripts/*.sh; do
     zsh -n "$script"
 done
 echo "Scripts: ok"
+
+swift format lint --strict --recursive App Widget Shared PaceCore/Package.swift PaceCore/Sources PaceCore/Tests scripts
+echo "Format: ok"
 
 swift test --quiet --package-path PaceCore
 echo "Tests: ok"
