@@ -17,6 +17,17 @@ and marks, without opening the intra:
 
 ![The small, medium and large widgets, each with 17 days left in Milestone 1; the large one also shows the hours on campus, what is next and the finished projects](assets/widget-sizes.png)
 
+## Table of Contents
+
+- [Install](#install)
+- [Usage](#usage)
+- [The Deadline](#the-deadline)
+- [Limits](#limits)
+- [Update and Uninstall](#update-and-uninstall)
+- [Development](#development)
+- [Help](#help)
+- [License](#license)
+
 ## Install
 
 1. Get the code and choose your own identifier, because Apple ties it to one account. Use something unique instead of
@@ -103,7 +114,8 @@ Portuguese, from any country, and English for the rest. Dates are always day fir
 <summary><b>Can I use another language only for this app?</b></summary>
 
 Yes, in the system settings. On the Mac: **System Settings > General > Language & Region > Applications**. On the iPhone:
-**Settings > Apps > 42 Widget > Language**, which appears when the iPhone has more than one preferred language.
+**Settings > Apps > 42 Widget > Language** (**Settings > 42 Widget > Language** on iOS 17), which appears when the iPhone has
+more than one preferred language.
 
 </details>
 
@@ -113,7 +125,7 @@ Yes, in the system settings. On the Mac: **System Settings > General > Language 
 | --- | --- |
 | Small | Days left, milestone, deadline and pace |
 | Medium | The same, plus level, current project, evaluation points and hours on campus this week |
-| Large | The same as medium, plus the hours of each day, your next evaluations and events, and your last 2 finished projects with their marks |
+| Large | The same as medium, plus the hours of each day, your next evaluations and events, and up to 2 finished projects with their marks |
 
 In the large widget, evaluations and events share one list, by date. The events you registered for are white, with a check on
 the calendar; the other campus events are grey. The week starts on Monday.
@@ -193,8 +205,8 @@ reference.
 
 ## Update and Uninstall
 
-To update, or to renew the signature, run `git pull` and press **Run** in Xcode again. With a free account, do it after the
-signature expires: before that, Xcode may keep the old one.
+To update, or to renew the signature, run `git pull --autostash`, which keeps the team you chose in Xcode, and press **Run**
+again. With a free account, do it after the signature expires: before that, Xcode may keep the old one.
 
 To uninstall, press **Log out** in the app, so the login leaves the Keychain, and delete the app. On the Mac, it is in
 `/Applications` if you used the script below; if you only pressed **Run**, choose **Product > Clean Build Folder** in Xcode.
