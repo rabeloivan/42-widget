@@ -3,10 +3,7 @@
 # Usage: scripts/install-iphone.sh [iPhone name or UDID, if more than one is paired]
 set -euo pipefail
 cd "${0:A:h}/.."
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-# Xcode's own build folder, or the one in DERIVED_DATA.
-root="${DERIVED_DATA:-$(defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null || true)}"
-[[ "$root" == /* ]] || root="$HOME/Library/Developer/Xcode/DerivedData"
+source scripts/xcode-env.sh
 derived="$root/Widget42-iphone"
 built="$derived/Build/Products/Release-iphoneos/Widget42.app"
 wanted="${1:-}"

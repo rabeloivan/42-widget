@@ -2,10 +2,7 @@
 # Builds the Mac app and installs it in /Applications.
 set -euo pipefail
 cd "${0:A:h}/.."
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-# Xcode's own build folder, or the one in DERIVED_DATA.
-root="${DERIVED_DATA:-$(defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null || true)}"
-[[ "$root" == /* ]] || root="$HOME/Library/Developer/Xcode/DerivedData"
+source scripts/xcode-env.sh
 derived="$root/Widget42-install"
 built="$derived/Build/Products/Release/Widget42.app"
 # The Dock and Finder show the file name, so it is the name of the app.

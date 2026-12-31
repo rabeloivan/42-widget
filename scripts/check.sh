@@ -2,10 +2,7 @@
 # Checks everything without signing or installing: script syntax, Swift format, package tests, and both builds.
 set -euo pipefail
 cd "${0:A:h}/.."
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-# Xcode's own build folder, or the one in DERIVED_DATA.
-root="${DERIVED_DATA:-$(defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null || true)}"
-[[ "$root" == /* ]] || root="$HOME/Library/Developer/Xcode/DerivedData"
+source scripts/xcode-env.sh
 derived="$root/Widget42-check"
 # Always deleted: the system may run the widget from a build copy instead of the installed one.
 trap 'rm -rf "$derived"' EXIT
