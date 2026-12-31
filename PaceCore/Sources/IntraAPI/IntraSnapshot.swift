@@ -5,12 +5,10 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
     public struct Project: Codable, Equatable, Sendable, Identifiable {
         public var id: Int
         public var name: String
-        public var status: String
 
-        public init(id: Int, name: String, status: String) {
+        public init(id: Int, name: String) {
             self.id = id
             self.name = name
-            self.status = status
         }
     }
 
@@ -34,15 +32,13 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
         public var id: Int
         public var name: String
         public var beginAt: Date
-        public var location: String?
         /// `nil` in older files, or if the intra did not say.
         public var isRegistered: Bool?
 
-        public init(id: Int, name: String, beginAt: Date, location: String?, isRegistered: Bool? = nil) {
+        public init(id: Int, name: String, beginAt: Date, isRegistered: Bool? = nil) {
             self.id = id
             self.name = name
             self.beginAt = beginAt
-            self.location = location
             self.isRegistered = isRegistered
         }
     }
@@ -67,7 +63,6 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
     public var login: String?
     public var level: Double?
     public var correctionPoints: Int?
-    public var wallet: Int?
     public var projects: [Project]
     /// `nil` if the intra did not return the list (not the same as an empty one).
     public var evaluations: [Evaluation]?
@@ -80,7 +75,7 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
     public var finishedProjects: [FinishedProject]?
 
     public init(
-        fetchedAt: Date, login: String? = nil, level: Double?, correctionPoints: Int?, wallet: Int?, projects: [Project],
+        fetchedAt: Date, login: String? = nil, level: Double?, correctionPoints: Int?, projects: [Project],
         evaluations: [Evaluation]?, events: [Event]?, cursusBeginAt: Date? = nil, blackholedAt: Date? = nil,
         campusTime: [String: TimeInterval]? = nil, finishedProjects: [FinishedProject]? = nil
     ) {
@@ -88,7 +83,6 @@ public struct IntraSnapshot: Codable, Equatable, Sendable {
         self.login = login
         self.level = level
         self.correctionPoints = correctionPoints
-        self.wallet = wallet
         self.projects = projects
         self.evaluations = evaluations
         self.events = events

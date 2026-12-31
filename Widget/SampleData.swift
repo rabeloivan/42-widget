@@ -7,12 +7,12 @@ extension IntraState {
     static var sample: IntraState {
         IntraState(
             snapshot: IntraSnapshot(
-                fetchedAt: .now, level: 2.42, correctionPoints: 5, wallet: 42,
-                projects: [.init(id: 1, name: "push_swap", status: "in_progress")],
+                fetchedAt: .now, level: 2.42, correctionPoints: 5,
+                projects: [.init(id: 1, name: "push_swap")],
                 evaluations: [.init(id: 1, beginAt: .now + 7200, project: "ft_printf", isEvaluator: true)],
                 events: [
-                    .init(id: 1, name: String(localized: "Talk"), beginAt: .now + 90_000, location: nil, isRegistered: true),
-                    .init(id: 2, name: "Workshop", beginAt: .now + 180_000, location: nil, isRegistered: false),
+                    .init(id: 1, name: String(localized: "Talk"), beginAt: .now + 90_000, isRegistered: true),
+                    .init(id: 2, name: "Workshop", beginAt: .now + 180_000, isRegistered: false),
                 ],
                 campusTime: sampleCampusTime,
                 finishedProjects: [

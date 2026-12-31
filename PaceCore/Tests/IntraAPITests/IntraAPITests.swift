@@ -57,7 +57,7 @@ private let evaluations = #"""
 private let events = #"[{"id":5,"name":"Talk","begin_at":"2026-12-21T18:00:00.000Z","end_at":null,"location":null}]"#
 private let registered = #"""
     [{"id":5,"name":"Talk","begin_at":"2026-12-21T18:00:00.000Z","location":null},
-     {"id":9,"name":"Far workshop","begin_at":"2027-02-01T18:00:00.000Z","location":null}]
+     {"id":9,"name":"Far workshop","begin_at":"2027-02-01T18:00:00.000Z","location":"Room 1"}]
     """#
 private let campusDays =
     #"{"2026-12-14":"01:30:00.5","2026-12-16":"07:00:00","2026-12-13":"02:00:00","2026-09-01":"09:00:00","2026-12-15":"?"}"#
@@ -85,6 +85,26 @@ private func client(_ server: FakeServer, _ store: MemoryStore) -> IntraClient {
     #expect(s.projects.map(\.name) == ["Project A", "Project B"])
     #expect(s.blackholedAt != nil)
     #expect(s.events?.map(\.name) == ["Talk", "Far workshop"])
+}
+
+@Test func onlyWhatTheAppShowsIsSaved() async throws {
+    let s = try await client(server(), MemoryStore(token: fresh)).fetchSnapshot()
+    let saved = String(decoding: try JSONEncoder().encode(s), as: UTF8.self)
+    #expect(saved.contains("Far workshop"))
+    for hidden in ["wallet", "location", "Room 1", "status", "in_progress"] {
+        #expect(!saved.contains(hidden))
+    }
+}
+
+@Test func filesWithTheFieldsOfOlderVersionsStillOpen() throws {
+    let file = #"""
+        {"fetchedAt":0,"level":3.2,"wallet":10,"projects":[{"id":2,"name":"Project A","status":"in_progress"}],
+         "events":[{"id":5,"name":"Talk","beginAt":0,"location":"Room 1"}]}
+        """#
+    let s = try JSONDecoder().decode(IntraSnapshot.self, from: Data(file.utf8))
+    #expect(s.level == 3.2)
+    #expect(s.projects.map(\.name) == ["Project A"])
+    #expect(s.events?.map(\.name) == ["Talk"])
 }
 
 @Test func evaluationsAreSortedAndTolerateHiddenPeople() async throws {

@@ -28,7 +28,6 @@ struct MeResponse: Decodable {
     var id: Int
     var login: String?
     var correctionPoint: Int?
-    var wallet: Int?
     var campus: [Campus]?
     var campusUsers: [CampusUser]?
     var cursusUsers: [CursusUser]
@@ -41,7 +40,7 @@ struct MeResponse: Decodable {
         let active: Set = ["in_progress", "waiting_for_correction", "searching_a_group", "creating_group"]
         return projectsUsers.compactMap { item in
             guard let status = item.status, active.contains(status), item.isCommonCore else { return nil }
-            return .init(id: item.project.id, name: item.project.name, status: status)
+            return .init(id: item.project.id, name: item.project.name)
         }
     }
 
@@ -88,7 +87,6 @@ struct EventResponse: Decodable {
     var id: Int
     var name: String
     var beginAt: Date
-    var location: String?
 }
 
 /// Campus hours by day, as the intra sends them: `{"2026-12-23": "07:41:12.345678"}`.

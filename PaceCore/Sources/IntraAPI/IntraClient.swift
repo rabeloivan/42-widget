@@ -143,7 +143,6 @@ public struct IntraClient: Sendable {
             login: me.login,
             level: me.commonCore?.level,
             correctionPoints: me.correctionPoint,
-            wallet: me.wallet,
             projects: me.activeProjects,
             evaluations: evaluations?.map { $0.evaluation(me: me) }.sorted { $0.beginAt < $1.beginAt },
             events: Self.merge(events, registered: registered),
@@ -162,7 +161,7 @@ public struct IntraClient: Sendable {
         return ((registered ?? []) + others)
             .map {
                 .init(
-                    id: $0.id, name: $0.name, beginAt: $0.beginAt, location: $0.location,
+                    id: $0.id, name: $0.name, beginAt: $0.beginAt,
                     isRegistered: registered == nil ? nil : mine.contains($0.id))
             }
             .sorted { $0.beginAt < $1.beginAt }
